@@ -36,7 +36,7 @@ const Description = ({description, tags, date, endDate, id, shareLink}: Descript
                 <div className="flex flex-col pb-2 bg-opacity-5 bg-black p-2 rounded-lg">
                     <p className="text-xs text-foreground font-semibold">Date</p>
                     <p className="text-sm text-muted-foreground">{date ? new Date(date).toDateString() : ""}</p>
-                    <p className="text-sm text-muted-foreground"><span className="text-primary text-lg">{date ? new Date(date).getHours()+":"+ new Date(date).getMinutes(): ""} - {endDate ? new Date(endDate).getHours()+":"+ new Date(endDate).getMinutes(): ""} </span></p>
+                    <p className="text-sm text-muted-foreground"><span className="text-primary text-lg">{date ? new Date(date).toLocaleTimeString() : ""} - {endDate ? new Date(endDate).toLocaleTimeString(): ""} </span></p>
                 </div>
 
                 <div className="flex flex-col pb-2 bg-opacity-5 bg-black p-2 rounded-lg">

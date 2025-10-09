@@ -1,6 +1,8 @@
 import { getUser } from "@/lib/supabase/getUserClient";
 import { createClient } from "@/lib/supabase/browserClient";
 import { redirect } from "next/navigation";
+import { toast } from "sonner";
+import { Resource } from "@/app/types";
 
 
 export const getUserResources = async () => {
@@ -18,8 +20,20 @@ export const getUserResources = async () => {
         .eq('uploaded_by', user.id);
     
     if (error || !data) {
-        throw new Error('Error Fetchin Data.')
+        toast(error.message)
+        return []
     }
 
-    return data
+    const formated_data: Resource[] = []
+
+    for(let i = 0; i < data.length; i++) {
+        formated_data.push({
+            id: data[i].id, 
+            file_name: data[i].file_name, 
+            file_path: data[i].file_path, 
+            uploaded_by: data[i].uploaded_by,
+        })
+    }
+
+    return formated_data
 }

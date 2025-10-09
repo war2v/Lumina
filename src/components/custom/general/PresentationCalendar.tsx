@@ -160,7 +160,7 @@ const PresentationCalendar: React.FC<CalendarProps> = ({
   });
 
   return (
-    <div className="w-full max-w-4xl h-full mx-auto p-6 bg-white dark:bg-black dark:text-white rounded-lg shadow-lg">
+    <div className="w-full h-full mx-auto p-6 bg-white dark:bg-black dark:text-white rounded-lg shadow-lg">
       {/* Calendar Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-4">
@@ -267,7 +267,7 @@ const PresentationCalendar: React.FC<CalendarProps> = ({
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white  mb-3">
           Up and Coming Presentations ({currentMonthEvents.length})
         </h3>
-        <div className="flex overflow-scroll w-full">
+        <div className="flex overflow-scroll h-[100px] w-full">
           {currentMonthEvents
             .sort(
               (a: CalendarEvent, b: CalendarEvent) =>

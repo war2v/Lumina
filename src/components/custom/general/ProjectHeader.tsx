@@ -3,31 +3,32 @@
 import { Presentation, Resource } from "@/app/types";
 import { Button } from "@/components/ui/button";
 import EditPresentationModal from "@/components/custom/Modals/EditPresentationModal";
-import { Link2, Pencil, Trash } from "lucide-react";
+import {  Pencil, Plus, Trash } from "lucide-react";
 import { useState } from "react";
 import TogglePresentationButton from "./togglePresentationButton";
 import ToggleIsPublicButton from "./toggleIsPublicButton";
 import DeletePresentationModal from "../Modals/DeletePresentationModal";
 import LinkResourceModal from "../Modals/LinkResourceModal";
-import { getResourcesById } from "@/lib/queries/client/getResources";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
+import { getUserResources } from "@/lib/queries/client/getUserResource";
 
 interface HeaderProps {
   presentation: Presentation;
+  cur_resources: Resource[];
 }
 
-const Header = ({ presentation }: HeaderProps) => {
+const Header = ({ presentation, cur_resources }: HeaderProps) => {
   const [open, setOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [linkResource, setLinkResource] = useState(false);
   const [resources, setResources] = useState<Resource[] | undefined>([]);
 
   const openLinkResource = async () => {
-    const resource_list = await getResourcesById(presentation.id);
+    const resource_list = await getUserResources();
     setResources(resource_list);
     setLinkResource(true);
   };
@@ -41,16 +42,22 @@ const Header = ({ presentation }: HeaderProps) => {
         <HoverCard>
           <HoverCardTrigger>
             <Button size="sm" variant="editor" onClick={openLinkResource}>
-              <Link2 />
+              <Plus />
             </Button>
           </HoverCardTrigger>
-          <HoverCardContent>Link Resource</HoverCardContent>
+          <HoverCardContent className="bg-opacity-20 w-full">Link Resource</HoverCardContent>
         </HoverCard>
 
-        <Button size="sm" variant={"editor"} onClick={() => setOpen(true)}>
-          <Pencil />
-          Edit
-        </Button>
+        
+        <HoverCard>
+          <HoverCardTrigger>
+            <Button size="sm" variant={"editor"} onClick={() => setOpen(true)}>
+              <Pencil />
+              Edit
+            </Button>
+          </HoverCardTrigger>
+          <HoverCardContent className="bg-opacity-20 w-full">Edit Presentation</HoverCardContent>
+        </HoverCard>
         <TogglePresentationButton
           initialState={presentation.active}
           presentationId={presentation.id}
@@ -89,6 +96,7 @@ const Header = ({ presentation }: HeaderProps) => {
         <LinkResourceModal
           presentation_title={presentation.title}
           resources={resources}
+          linked_resources={cur_resources}
           presentation_id={presentation.id}
           open={linkResource}
           onOpenChange={setLinkResource}

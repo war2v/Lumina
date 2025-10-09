@@ -16,12 +16,14 @@ interface PresentationListProps {
 const MyPresentationList = ({ presentations, className}: PresentationListProps) => {
   const [open, setOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
-  const [presentationId, setPresentationId] = useState("");
-  console.log( presentations ? presentations[Number(presentationId)]?.title : "")
+  const [presentationId, setPresentationId] = useState(0);
+
   const setId = (index:number) => {
-    setPresentationId(index.toString()); 
+    setPresentationId(index); 
     setOpen(true)
   }
+
+  console.log(presentations ? presentations[presentationId].description ? presentations[presentationId].description : "" : "")
   
 
   return (
@@ -66,16 +68,16 @@ const MyPresentationList = ({ presentations, className}: PresentationListProps) 
       <EditPresentationModal
         open={open}
         onOpenChange={setOpen}
-        presentationId={presentationId}
+        presentationId={presentationId.toString()}
         initialData={{
-          title: "",
-          description: "",
-          tags: "",
+          title: presentations ? presentations[presentationId].title ? presentations[presentationId].title : "" : "",
+          description: presentations ? presentations[presentationId].description ? presentations[presentationId].description : "" : "",
+          tags: presentations ? presentations[presentationId].tags ? presentations[presentationId].tags : "" : "",
         }}
       />
 
       <DeletePresentationModal
-        id={presentationId}
+        id={presentationId.toString()}
         open={openDelete}
         onOpenChange={setOpenDelete}
       />

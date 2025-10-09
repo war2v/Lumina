@@ -2,11 +2,13 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Fullscreen } from "lucide-react";
 import { setCurrentResource } from "@/lib/actions/setCurrentResource";
 import { useRouter } from "next/navigation";
 import { renderResource } from "./renderResource";
 import { Resource } from "@/app/types";
+import { useEffect, useRef, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 
 
 interface CurrentResourceProps {
@@ -14,18 +16,43 @@ interface CurrentResourceProps {
   id: string;
   projectId: string;
   className?: string;
+  joinCode?: string;
 }
 const CurrentResource = ({
   resources,
   id,
   projectId,
   className,
+  joinCode
 }: CurrentResourceProps) => {
 
   const router = useRouter();
  
 
+  const [current, setCurrent] = useState("resources");
+      const [isFullscreen, setIsFullscreen] = useState(false);
+       const r_ref = useRef<HTMLDivElement>(null);
+       const n_ref = useRef<HTMLDivElement>(null);
   
+  
+      const toggleFullscreen = async () => {
+          if (!document.fullscreenElement && r_ref.current) {
+          await r_ref.current.requestFullscreen();
+          setIsFullscreen(true);
+          } else {
+          await document.exitFullscreen();
+          setIsFullscreen(false);
+          }
+      };
+  
+      // Track fullscreen state properly
+      useEffect(() => {
+          const handleChange = () => {
+          setIsFullscreen(document.fullscreenElement === r_ref.current);
+          };
+          document.addEventListener("fullscreenchange", handleChange);
+          return () => document.removeEventListener("fullscreenchange", handleChange);
+      }, []);
 
   const incrementCurrentResourceItem = () => {
     if(resources){
@@ -51,7 +78,7 @@ const CurrentResource = ({
 
   if (!resources || resources.length === 0) {
     return (
-      <Card>
+      <Card className={`w-full ${className}`}>
         <CardHeader>
           <CardTitle>Current Resource</CardTitle>
         </CardHeader>
@@ -63,6 +90,7 @@ const CurrentResource = ({
   }
 
    const currentResource = resources[Number(id)];
+   console.log(currentResource)
  
   
 
@@ -73,7 +101,10 @@ const CurrentResource = ({
 
   return (
     <div className={`w-full ${className}`}>
-      <div className="flex h-4/5 flex-col gap-4 items-center justify-center">
+      <div className="flex justify-center p-2">
+        <Button onClick={toggleFullscreen}><Fullscreen/></Button>
+      </div>
+      <Card ref={r_ref}  className="flex h-4/5 flex-col gap-4 items-center p-2 justify-center">
         <div className="w-full h-full flex items-center justify-center rounded-md overflow-hidden relative">
           <div>{renderResource(currentResource)}</div>
         </div>
@@ -87,9 +118,10 @@ const CurrentResource = ({
               >
                 <ChevronLeft className="h-4 w-4 mr-1" /> Previous
               </Button>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground flex flex-col justify-center items-center">
                 {resources.length == 0 ? Number(id) : Number(id) + 1} of{" "}
                 {resources.length}
+                <QRCodeSVG size={60} value={`${process.env.NEXT_PUBLIC_DOMAIN}user/home/presentatation/${projectId}/${joinCode}`}/>
               </p>
 
               <Button
@@ -106,7 +138,7 @@ const CurrentResource = ({
             <></>
           )}
         </div>
-      </div>
+      </Card>
     </div>
   );
 };

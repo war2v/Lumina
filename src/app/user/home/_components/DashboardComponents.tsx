@@ -42,13 +42,11 @@ export default function Dashboard({
     redirect("/login");
   }
 
-  useEffect(() => {
-    setDashboard(getDashboardType(user.role ? user.role : ""));
-  }, [user]);
+ 
 
   return (
     <div className={className}>
-      <DashboardSelector setDashboard={setDashboard} current={dashboard} />
+
       {dashboard === "unified" && (
         <UnifiedDashboard
           resources={resources}

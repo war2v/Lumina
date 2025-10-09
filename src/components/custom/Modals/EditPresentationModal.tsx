@@ -48,7 +48,8 @@ export default function EditPresentationModal({
   const supabase = createClient();
   const [message, setMessage] = useState("");
   const [resources, setResources] = useState<FileList | null>();
-
+  const [title, setTitle] = useState();
+  
   const {
     register,
     handleSubmit,
@@ -80,7 +81,7 @@ export default function EditPresentationModal({
         const uploadedResources: FileList[] = [];
 
         for (const file of data.files) {
-          const filePath = `${user?.id}/${Date.now()}-${file.name}`;
+          const filePath = `${user?.id}/${file.name}`;
 
           const { error: uploadError } = await supabase.storage
             .from("presentation-resources")
@@ -132,6 +133,11 @@ export default function EditPresentationModal({
       setMessage(`Error: ${error}`);
     }
   };
+
+  const onClose = () => {
+    onOpenChange(false);
+    
+  }
 
   return (
     <BaseModal title="Edit Presentation" open={open} onOpenChange={onOpenChange}>

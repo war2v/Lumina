@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/browserClient";
 import { toast } from "sonner";
 import { Resource } from "@/app/types";
+import ResourceList from "../general/ResourceList";
 
 export default function LinkResourceModal({
   open,
@@ -19,15 +20,17 @@ export default function LinkResourceModal({
   presentation_id,
   presentation_title,
   resources,
+  linked_resources
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   presentation_id: string;
   presentation_title?: string;
   resources: Resource[] | undefined;
+  linked_resources: Resource[] | undefined;
 }) {
   const [resourceId, setResourceID] = useState("");
-  ////console.log(resource_id)
+  console.log(presentation_id)
 
   const onSubmit = async () => {
     if (resourceId !== "" && resources) {
@@ -47,6 +50,8 @@ export default function LinkResourceModal({
     onOpenChange(false)
   };
 
+  console.log(linked_resources)
+
   return (
     <BaseModal
       title="Select Resource"
@@ -56,6 +61,7 @@ export default function LinkResourceModal({
       <form onSubmit={onSubmit} className="flex flex-col gap-y-2">
         <h1 className="text-xs text-muted-foreground">Current Presentation</h1>
         <h1 className="text-sm bg-black bg-opacity-5 rounded-lg p-2">{presentation_title}</h1>
+        <ResourceList presentation_id={presentation_id} rl_className="h-[200px] overflow-scroll" resources={linked_resources ? linked_resources : []} />
         <Select onValueChange={(e) => {setResourceID(e); console.log(resources ? resources[Number(resourceId)]: "")}}>
           <SelectTrigger>
             <div>

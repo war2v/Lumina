@@ -27,8 +27,8 @@ export default function Header({ account , title = "Dashboard"}: Props) {
   //console.log(account);
 
   return (
-    <header className="flex items-center justify-between border-b px-6 py-4">
-      <h1 className="text-xl font-semibold">{title}</h1>
+    <header className="flex  items-center justify-between border-b px-6 py-4">
+      <Image width={200} height={50} alt="logo.svg" src="/logo.svg"/>
       <div className="flex items-center gap-4">
        
         <ThemeSelector />

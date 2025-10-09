@@ -35,6 +35,7 @@ export const UserResourceList = ({ className ,resources, presentations }: Props)
   const [openDeleteResource, setOpenDeleteResource] = useState(false);
   ////console.log(resources)
 
+
   return (
     <div className={cn("h-full shadow-lg rounded-lg dark:bg-black bg-white p-6 flex flex-col items-center", className)}>
       <div className="flex m-2 mb-4 gap-x-2 justify-center items-center">
@@ -85,6 +86,7 @@ export const UserResourceList = ({ className ,resources, presentations }: Props)
                     size="sm"
                     onClick={() => {
                       setResourceId(resource.id);
+                      console.log(resource.id)
                       setLinkResource(true);
                     }}
                   >

@@ -17,15 +17,9 @@ export default async function DashboardHome() {
     redirect("/sign-in");
   }
   return (
-    <Container className="h-full p-4">
-      <div className="flex justify-start p-2">
-        <Badge>
-          <h1 className="text-muted-foreground font-semibold">Create</h1>
-        </Badge>
-      </div>
-
+    <Container className="flex flex-col h-full w-full p-4">
       <Dashboard
-        className="flex flex-col items-center w-full  h-full"
+        className=""
         user={user.user}
         presentations={presentations}
         notes={notes}

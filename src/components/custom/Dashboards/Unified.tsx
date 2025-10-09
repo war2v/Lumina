@@ -19,16 +19,16 @@ export const UnifiedDashboard = ({
   notes,
 }: Props) => {
   return (
-    <main id="main" className={cn("h-full gap-4", className)}>
+    <main id="main" className={cn(`h-full w-full gap-4 ${className}`)}>
       <section
         id="presentation"
-        className="p-2  rounded-xl mt-4 gap-x-2 gap-4 "
+        className="p-2 w-full rounded-xl mt-4 gap-x-2 gap-4 "
       >
-        <div className="grid lg:grid-cols-2 md:grid-cols-1  gap-4">
-          <div className="flex flex-col gap-4">
-            <PresentationCalendar presentations={presentations} />
-          </div>
-          <div className="flex flex-col gap-4">
+        <div className="w-full grid grid-cols-2  gap-4">
+          
+          <PresentationCalendar presentations={presentations} />
+          
+          <div className="flex md:flex-col lg:flex-row gap-4">
             <UserResourceList
               className="h-[500px]"
               presentations={presentations}

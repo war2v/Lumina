@@ -56,7 +56,7 @@ export default async function PresentationPage({
       <div className="flex md:flex-col lg:flex-row h-full gap-x-3">
 
         <div className="lg:hidden md:flex w-full h-full">
-            <CurrentResource className="md:h-[500px]" resources={resources} id={presentatation.current_resource_id ? presentatation.current_resource_id : "-1"} projectId={id}/>
+            <CurrentResource joinCode={invite_code} className="md:h-[500px]" resources={resources} id={presentatation.current_resource_id ? presentatation.current_resource_id : "-1"} projectId={id}/>
       
           </div>
           <div className="flex flex-col lg:max-w-[300px] md:w-full">
@@ -70,7 +70,7 @@ export default async function PresentationPage({
             />
           </div>
           <div className="lg:flex w-full h-full px-2 hidden ">
-            <CurrentResource className="md:h-[500px]" resources={resources} id={presentatation.current_resource_id ? presentatation.current_resource_id : "-1"} projectId={id}/>
+            <CurrentResource joinCode={invite_code} className="md:h-[500px]" resources={resources} id={presentatation.current_resource_id ? presentatation.current_resource_id : "-1"} projectId={id}/>
       
           </div>
       
