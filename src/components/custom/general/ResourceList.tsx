@@ -75,7 +75,7 @@ const ResourceList = ({ resources, className, rl_className, presentation_id }: R
             className="flex items-center justify-between p-3 rounded bg-muted dark:bg-black"
           >
             <span className="overflow-hidden">{resource.file_name}</span>
-            <Button
+            <Button className="hidden"
               onClick={() =>
                 deLink(resource.id)
               }
