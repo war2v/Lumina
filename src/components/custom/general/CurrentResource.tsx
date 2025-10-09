@@ -121,7 +121,7 @@ const CurrentResource = ({
               <p className="text-sm text-muted-foreground flex flex-col justify-center items-center">
                 {resources.length == 0 ? Number(id) : Number(id) + 1} of{" "}
                 {resources.length}
-                <QRCodeSVG size={60} value={`${process.env.NEXT_PUBLIC_DOMAIN}user/home/presentation/${projectId}/${joinCode}`}/>
+                <QRCodeSVG size={60} value={`${process.env.NEXT_PUBLIC_DOMAIN}user/home/presentation/?code=${projectId}/${joinCode}`}/>
               </p>
 
               <Button
