@@ -29,10 +29,10 @@ const CurrentResource = ({
   const router = useRouter();
  
 
-  const [current, setCurrent] = useState("resources");
+
       const [isFullscreen, setIsFullscreen] = useState(false);
        const r_ref = useRef<HTMLDivElement>(null);
-       const n_ref = useRef<HTMLDivElement>(null);
+
   
   
       const toggleFullscreen = async () => {

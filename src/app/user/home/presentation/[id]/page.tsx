@@ -33,7 +33,7 @@ const ViewerPresentationPage = async ({
   }
 
   return (
-    <Container className="flex flex-col gap-y-4 p-4 w-full">
+    <Container className="flex flex-col gap-y-4 p-4 w-full ">
       {/* Header */}
       <div className="flex flex-col justify-between  px-3 text-muted-foreground font-semibold">
         <h1 className="text-2xl dark:text-white">{presentation.title}</h1>
@@ -48,8 +48,8 @@ const ViewerPresentationPage = async ({
       </div>
 
       {/* Resource List */}
-      <div className="w-full py-4">
-          <ResourceList className="w-full" resources={resources} />
+      <div className="w-full py-4 h-[300px]">
+          <ResourceList rl_className="h-[100px] overflow-scroll" className="w-full" resources={resources} />
         </div>
     </Container>
   );

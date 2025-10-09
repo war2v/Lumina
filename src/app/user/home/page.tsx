@@ -4,7 +4,6 @@ import Dashboard from "./_components/DashboardComponents";
 import { getUser } from "@/lib/supabase/getUserServer";
 import { getUserPresentations } from "@/lib/queries/server/getUserPresentations";
 import { getUserNotes } from "@/lib/queries/server/getUserNotes";
-import { Badge } from "@/components/ui/badge";
 
 export default async function DashboardHome() {
   const user = await getUser();

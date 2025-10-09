@@ -3,7 +3,7 @@ import { download } from "@/lib/actions/downloadFile";
 import { Resource } from "@/app/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Download, Presentation } from "lucide-react";
+import { Download } from "lucide-react";
 import { createClient } from "@/lib/supabase/browserClient";
 import { useRouter } from "next/navigation";
 

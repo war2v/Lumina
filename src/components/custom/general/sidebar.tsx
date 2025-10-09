@@ -31,7 +31,7 @@ export default function Sidebar() {
   const logout = useLogout();
 
   return (
-    <aside className={`border-r  flex flex-col p-4 w-[60px] overflow-hidden`}>
+    <aside className={`border-r  flex flex-col p-4 sm:w-[] w-[60px] overflow-hidden`}>
       {user ? (
         <div className="w-full flex flex-col h-full">
           <nav className="flex flex-col items-center justify-center space-y-3 flex-1 mt-4 p-2">

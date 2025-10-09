@@ -21,7 +21,7 @@ interface Props {
   title?: string;
 }
 
-export default function Header({ account , title = "Dashboard"}: Props) {
+export default function Header({ account }: Props) {
   const router = useRouter();
   const logout = useLogout();
   //console.log(account);

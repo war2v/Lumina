@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/browserClient";
 import { useState } from "react";
-import {  Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import BaseModal from "./BaseModal";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/hooks/useUser";
@@ -40,16 +40,15 @@ export default function EditPresentationModal({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  initialData: { title: string; description?: string, tags?: string };
+  initialData: { title: string; description?: string; tags?: string };
   presentationId: string;
 }) {
-  const {user} = useUser();
+  const { user } = useUser();
   const router = useRouter();
   const supabase = createClient();
   const [message, setMessage] = useState("");
   const [resources, setResources] = useState<FileList | null>();
-  const [title, setTitle] = useState();
-  
+
   const {
     register,
     handleSubmit,
@@ -59,7 +58,7 @@ export default function EditPresentationModal({
     defaultValues: {
       title: initialData.title,
       description: initialData.description || "",
-      tags: initialData.tags
+      tags: initialData.tags,
     },
   });
 
@@ -89,10 +88,10 @@ export default function EditPresentationModal({
 
           if (uploadError) throw uploadError;
 
-          if (!user){ throw new Error("User Not Signed In") }
+          if (!user) {
+            throw new Error("User Not Signed In");
+          }
 
-          
-          
           const { data: inserted, error: insertError } = await supabase
             .from("presentation_resources")
             .insert({
@@ -107,40 +106,37 @@ export default function EditPresentationModal({
           if (insertError) {
             toast(insertError.message);
             break;
-          };
+          }
 
-          if (inserted) uploadedResources.push(inserted); 
+          if (inserted) uploadedResources.push(inserted);
           const { error } = await supabase
             .from("resource_associations")
             .insert({
-              "presentation_id": presentationId,
-              "resource_id": inserted.id,
-            })
-          
-            if(error){
-              toast(error.message)
-              break;
-            }
-          
+              presentation_id: presentationId,
+              resource_id: inserted.id,
+            });
+
+          if (error) {
+            toast(error.message);
+            break;
+          }
         }
-        
       }
 
       setMessage("Changes saved.");
       onOpenChange(false);
-      router.refresh()
+      router.refresh();
     } catch (error: unknown) {
       setMessage(`Error: ${error}`);
     }
   };
 
-  const onClose = () => {
-    onOpenChange(false);
-    
-  }
-
   return (
-    <BaseModal title="Edit Presentation" open={open} onOpenChange={onOpenChange}>
+    <BaseModal
+      title="Edit Presentation"
+      open={open}
+      onOpenChange={onOpenChange}
+    >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <Label htmlFor="title">Title</Label>
@@ -156,7 +152,9 @@ export default function EditPresentationModal({
         </div>
 
         <div>
-          <Label className="text-muted-foreground" htmlFor="tags">Tags</Label>
+          <Label className="text-muted-foreground" htmlFor="tags">
+            Tags
+          </Label>
           <Textarea id="tags" {...register("tags")} />
         </div>
 
@@ -175,15 +173,14 @@ export default function EditPresentationModal({
           </p>
         </div>
 
-       
-          <div className="space-y-1">
-            <Label className="font-semibold">Current Resources</Label>
-            <div>
-              <h3 className="text-sm text-muted-foreground">{resources?.length} Files Selected</h3>
-              
-            </div>
+        <div className="space-y-1">
+          <Label className="font-semibold">Current Resources</Label>
+          <div>
+            <h3 className="text-sm text-muted-foreground">
+              {resources?.length} Files Selected
+            </h3>
           </div>
-        
+        </div>
 
         <div className="flex justify-end gap-2">
           <Button

@@ -1,7 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { getDashboardType } from "@/lib/dashboard";
-import DashboardSelector from "@/components/custom/general/DashboardSelector";
 import { redirect } from "next/navigation";
 import { UnifiedDashboard } from "@/components/custom/Dashboards/Unified";
 import { PresenterDashboard } from "@/components/custom/Dashboards/Presenter";
