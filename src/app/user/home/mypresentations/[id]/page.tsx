@@ -1,11 +1,12 @@
 import AnalyticsCard from "@/components/custom/general/AnalyticsCard";
 import Header from "@/components/custom/general/ProjectHeader";
 import Description from "@/components/custom/general/Description";
-import ResourceList from "@/components/custom/general/ResourceList";
+
 import { getUserPresentationsById } from "@/lib/queries/server/getUserPresentationById";
 import { Presentation } from "@/app/types";
 import { getResourcesById } from "@/lib/queries/server/getResources";
-import { Switcher } from "@/components/custom/general/Switcher";
+
+import CurrentResource from "@/components/custom/general/CurrentResource";
 
 export default async function PresentationPage({
   params,
@@ -44,51 +45,42 @@ export default async function PresentationPage({
   };
   const resources = await getResourcesById(id);
 
-  ////console.log(new Date(presentatation.start_datetime).toDateString());
+  
+ console.log(resources);
 
   return (
     <div className="p-6 space-y-6 flex flex-col justify-center">
       {/* Header */}
-      <Header presentation={presentatation} />
+      <Header cur_resources={resources ? resources : []} presentation={presentatation} />
 
-      <div className="grid lg:grid-cols-7 md:grid-cols-1 gap-y-2 h-full  justify-center w-full gap-x-2">
-        <div className="col-span-3 h-full md:flex lg:hidden">
-          <Switcher
-            id={presentatation.current_resource_id ? presentatation.current_resource_id : "-1"}
-            resources={resources}
-            projectId={id}
-            joinCode={presentatation.invite_code ? presentatation.invite_code : ""}
-          />
-        </div>
-        <div className="flex flex-col gap-y-2 col-span-2">
-          <Description
-            description={description}
-            tags={tags}
-            date={start_datetime}
-            endDate={end_datetime}
-            shareLink={`${presentatation.invite_code}`}
-            id={id}
-          />
-          <ResourceList
-            className="h-[263px] w-full overflow-hidden"
-            rl_className="h-[260px] overflow-scroll mb-2"
-            resources={resources}
-          />
-        </div>
+      <div className="flex md:flex-col lg:flex-row h-full gap-x-3">
 
-        {/* Current Slide/Resource Preview */}
-        <div className="col-span-3 h-full hidden lg:flex">
-          <Switcher
-            id={presentatation.current_resource_id ? presentatation.current_resource_id : "-1"}
-            resources={resources}
-            projectId={id}
-            joinCode={presentatation.invite_code ? presentatation.invite_code : ""}
-          />
-        </div>
-        <div className="col-span-2">
-          <AnalyticsCard />
-        </div>
+        <div className="lg:hidden md:flex w-full h-full">
+            <CurrentResource className="md:h-[500px]" resources={resources} id={presentatation.current_resource_id ? presentatation.current_resource_id : "-1"} projectId={id}/>
+      
+          </div>
+          <div className="flex flex-col lg:max-w-[300px] md:w-full">
+            <Description
+              description={description}
+              tags={tags}
+              date={start_datetime ? start_datetime : new Date()}
+              endDate={end_datetime ? end_datetime : new Date()}
+              shareLink={`${presentatation.invite_code}`}
+              id={id}
+            />
+          </div>
+          <div className="lg:flex w-full h-full px-2 hidden ">
+            <CurrentResource className="md:h-[500px]" resources={resources} id={presentatation.current_resource_id ? presentatation.current_resource_id : "-1"} projectId={id}/>
+      
+          </div>
+      
+          <div>
+          
+          
+            <AnalyticsCard />
+          </div>
       </div>
+      
     </div>
   );
 }
