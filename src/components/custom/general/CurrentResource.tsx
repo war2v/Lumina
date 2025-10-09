@@ -104,7 +104,7 @@ const CurrentResource = ({
       <div className="flex justify-center p-2">
         <Button onClick={toggleFullscreen}><Fullscreen/></Button>
       </div>
-      <Card ref={r_ref}  className="flex h-4/5 flex-col gap-4 items-center p-2 justify-center">
+      <Card ref={r_ref}  className={`flex h-4/5 flex-col gap-4 items-center p-2 justify-center ${isFullscreen ? "bg-black border-none" : ""}`}>
         <div className="w-full h-full flex items-center justify-center rounded-md overflow-hidden relative">
           <div>{renderResource(currentResource)}</div>
         </div>

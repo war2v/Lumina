@@ -24,7 +24,7 @@ export const UnifiedDashboard = ({
         id="presentation"
         className="p-2 w-full rounded-xl mt-4 gap-x-2 gap-4 "
       >
-        <div className="w-full grid grid-cols-2  gap-4">
+        <div className="w-full  gap-4">
           
           <PresentationCalendar presentations={presentations} />
           
