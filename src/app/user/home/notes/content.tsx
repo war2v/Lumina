@@ -63,7 +63,7 @@ export const NotesContent = ({
 
       <div
         className={cn(
-          "h-full max-h-[600px] rounded-lg rounded-t-none w-full grid lg:grid-cols-4 md:grid-cols-2 gap-2 overflow-scroll",
+          "h-max rounded-lg rounded-t-none  w-full grid lg:grid-cols-4 md:grid-cols-2 xs:grid-cols-1 gap-2 overflow-scroll justify-start items-start xs:justify-center xs:items-center",
           listClassName
         )}
       >

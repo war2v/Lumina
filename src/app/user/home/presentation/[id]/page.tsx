@@ -7,6 +7,10 @@ import NoteEditor from "@/components/custom/general/NoteEditor";
 import { getResourcesById } from "@/lib/queries/server/getResources";
 import { Container } from "@/components/custom/general/Contatiner";
 import { AttendeeSwitcher } from "@/components/custom/general/AttendeeSwitcher";
+import { joinPresentationAnon } from "@/lib/presentation_analytics";
+import { getAccount } from "@/lib/queries/server/getAccount";
+import { Account } from "@/app/types";
+import UnifiedAnalyticsTracker from "@/components/custom/Analytics/AnalyticsTracker";
 
 const ViewerPresentationPage = async ({
   params,
@@ -22,6 +26,7 @@ const ViewerPresentationPage = async ({
   const resources = await getResourcesById(id.toString());
   const current_resource_id = await getCurrentResourceId(id);
   const userNote = await ensureUserNote(id);
+  const user: Account | null= await getAccount()
   //console.log();
 
   if (
@@ -32,8 +37,16 @@ const ViewerPresentationPage = async ({
     redirect("/");
   }
 
+  if(user){
+    joinPresentationAnon(presentation.id, true, user)
+  } 
+  
+
+
+
   return (
-    <Container className="flex flex-col gap-y-4 p-4 w-full ">
+    <Container className="flex flex-col gap-y-4 p-6 w-full ">
+      <UnifiedAnalyticsTracker presentationId={id} />
       {/* Header */}
       <div className="flex flex-col justify-between  px-3 text-muted-foreground font-semibold">
         <h1 className="text-2xl dark:text-white">{presentation.title}</h1>
@@ -43,14 +56,26 @@ const ViewerPresentationPage = async ({
 
       {/* Viewer */}
       <div className="flex flex-col gap-5 w-full">
-          <NoteEditor className="h-[720px]" initialValue={userNote ? userNote.content : ""} />
-          <AttendeeSwitcher r_className="h-[590px]" resources={resources} id={current_resource_id} projectId={presentation.id} />    
+        <NoteEditor
+          className="h-[720px]"
+          initialValue={userNote ? userNote.content : ""}
+        />
+        <AttendeeSwitcher
+          r_className="h-[590px]"
+          resources={resources}
+          id={current_resource_id}
+          projectId={presentation.id}
+        />
       </div>
 
       {/* Resource List */}
       <div className="w-full py-4 h-[300px]">
-          <ResourceList rl_className="h-[100px] overflow-scroll" className="w-full" resources={resources} />
-        </div>
+        <ResourceList
+          rl_className="h-[100px] overflow-scroll"
+          className="w-full"
+          resources={resources}
+        />
+      </div>
     </Container>
   );
 };

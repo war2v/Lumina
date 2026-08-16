@@ -1,9 +1,8 @@
 "use client";
-
 import { Presentation, Resource } from "@/app/types";
 import { Button } from "@/components/ui/button";
 import EditPresentationModal from "@/components/custom/Modals/EditPresentationModal";
-import {  Pencil, Plus, Trash } from "lucide-react";
+import {  Home, Notebook, Pencil, PresentationIcon, Plus, Settings, Trash, Menu } from "lucide-react";
 import { useState } from "react";
 import TogglePresentationButton from "./togglePresentationButton";
 import ToggleIsPublicButton from "./toggleIsPublicButton";
@@ -15,6 +14,9 @@ import {
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import { getUserResources } from "@/lib/queries/client/getUserResource";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useRouter } from "next/navigation";
+
 
 interface HeaderProps {
   presentation: Presentation;
@@ -27,54 +29,59 @@ const Header = ({ presentation, cur_resources }: HeaderProps) => {
   const [linkResource, setLinkResource] = useState(false);
   const [resources, setResources] = useState<Resource[] | undefined>([]);
 
-  const openLinkResource = async () => {
-    const resource_list = await getUserResources();
-    setResources(resource_list);
-    setLinkResource(true);
-  };
-
   return (
-    <div className="flex items-center justify-between bg-black p-4 bg-opacity-5 rounded-lg">
-      <h1 className="text-2xl text-muted-foreground font-semi">
+    <div className="flex items-center justify-between h-full   rounded-lg">
+      <h1 className="text-md font-semibold h-[50px] overflow-scroll">
         {presentation.title}
       </h1>
-      <div className="flex gap-2 overflow-scroll">
-        <HoverCard>
-          <HoverCardTrigger>
-            <Button size="sm" variant="editor" onClick={openLinkResource}>
-              <Plus />
-            </Button>
-          </HoverCardTrigger>
-          <HoverCardContent className="bg-opacity-20 w-full">Link Resource</HoverCardContent>
-        </HoverCard>
+      <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Menu />
+          </DropdownMenuTrigger>
 
-        
-        <HoverCard>
-          <HoverCardTrigger>
-            <Button size="sm" variant={"editor"} onClick={() => setOpen(true)}>
+          <DropdownMenuContent className="w-48 rounded-xl border border-muted shadow-sm  flex flex-col items-center justify-center" align="center">
+             <DropdownMenuLabel>Presentation Settings</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="w-full">
+              <ToggleIsPublicButton
+                initialState={presentation.is_public}
+                presentationId={presentation.id}
+              />
+              <TogglePresentationButton
+                initialState={presentation.active}
+                presentationId={presentation.id}
+              />
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => setLinkResource(true)} className="w-full">
+              <Plus /> Add Resource
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+           
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="w-full" onClick={() => setOpen(true)}>
               <Pencil />
               Edit
-            </Button>
-          </HoverCardTrigger>
-          <HoverCardContent className="bg-opacity-20 w-full">Edit Presentation</HoverCardContent>
-        </HoverCard>
-        <TogglePresentationButton
-          initialState={presentation.active}
-          presentationId={presentation.id}
-        />
-        <ToggleIsPublicButton
-          initialState={presentation.is_public}
-          presentationId={presentation.id}
-        />
-        <Button
-          size="sm"
-          variant="editor"
-          className="bg-red-500"
-          onClick={() => setOpenDelete(true)}
-        >
+        
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="w-full" onClick={() => setOpenDelete(true)}>
+         <Trash />
           <span className="md:hidden lg:flex">Delete</span>
-          <Trash />
-        </Button>
+         
+
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      <div className="flex gap-2 overflow-scroll">
+
+
+
+        
+        
+        
+        
+        
 
         <EditPresentationModal
           open={open}

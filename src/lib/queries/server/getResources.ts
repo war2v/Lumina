@@ -13,7 +13,7 @@ export const getResourcesById = async (presentation_id: string) => {
         .select('*')
         .eq('presentation_id', presentation_id);
     
-    console.log(presentation_id)
+    //console.log(presentation_id)
     const resource_ids =[]
     if(data){
         for(let i = 0; i < data?.length; i++){
@@ -22,7 +22,7 @@ export const getResourcesById = async (presentation_id: string) => {
         
     }
 
-    console.log(resource_ids)
+    //console.log(resource_ids)
     const {data: resources, error: resources_error} = await supabase
         .from('presentation_resources')
         .select('*')
@@ -33,7 +33,7 @@ export const getResourcesById = async (presentation_id: string) => {
         toast(resources_error.message);
         return null
     }
-    console.log(resources);
+    //console.log(resources);
     
     
     if (error) {

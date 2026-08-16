@@ -1,11 +1,16 @@
+
 import { Button } from "@/components/ui/button";
 import { getUser } from "@/lib/supabase/getUserServer";
 import { Presentation, Search } from "lucide-react";
 
+
 import Image from "next/image";
 import Link from "next/link";
 
+
 const Hero = async () => {
+
+
   const { user } = await getUser();
 
   return user === null ? (
@@ -18,15 +23,12 @@ const Hero = async () => {
           <p className="mt-4 text-base dark:text-white  lg:mt-8 sm:text-xl">
             Share resources instantly — so your audience can stay fully engaged.
           </p>
-
           <div className="flex justify-center items-center gap-x-4 m-4">
-            <Button asChild variant="outline"size='lg'>
-              <Link href="#" >
-                Join Waitlist
-              </Link>
+            <Button asChild variant="default" size="lg">
+              <Link href={"/waitlist"}>Join Waitlist</Link>
             </Button>
-            <Button asChild size='lg'>
-                <Link href="/sign-in">Sign In</Link>
+            <Button asChild size="lg">
+              <Link href="/sign-in">Sign In</Link>
             </Button>
           </div>
         </div>

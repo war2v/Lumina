@@ -12,10 +12,31 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { toast } from "sonner";
+import { supabase } from "@/lib/supabase/supabase-client";
+import { useEffect, useState } from "react";
 
 const SignInForm = () => {
   const router = useRouter();
-  const supabase = createClient();
+  const supabase = createClient()
+  const [rememberMe, setRememberMe] = useState('');
+
+
+
+  const signInWithGoogle = async () => {
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `http://localhost:3000/auth/callback`,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'consent',
+        },
+      },
+    })
+
+    console.log(data);
+
+  }
 
   const {
     register,
@@ -24,6 +45,8 @@ const SignInForm = () => {
   } = useForm<SignInFormData>({ resolver: zodResolver(SignInSchema) });
 
   const onSubmit = async (data: SignInFormData) => {
+   
+
     const { error } = await supabase.auth.signInWithPassword({
       email: data.email,
       password: data.password,
@@ -63,7 +86,7 @@ const SignInForm = () => {
             <Button type="submit" disabled={isSubmitting}>
               Sign In
             </Button>
-            <Button variant="outline">Sign In With Google</Button>
+            <Button type="button" variant="outline" onClick={signInWithGoogle}>Sign In With Google</Button>
             <p>
               Need an Account?
               <Link href="/sign-up" className="text-red-500">

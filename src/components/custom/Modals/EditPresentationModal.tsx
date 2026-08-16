@@ -20,7 +20,6 @@ const schema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().optional(),
   files: z.any().optional(),
-  tags: z.string().optional(),
 });
 
 type EditPresentationFormData = z.infer<typeof schema>;
@@ -58,7 +57,6 @@ export default function EditPresentationModal({
     defaultValues: {
       title: initialData.title,
       description: initialData.description || "",
-      tags: initialData.tags,
     },
   });
 
@@ -70,7 +68,6 @@ export default function EditPresentationModal({
         .update({
           title: data.title,
           description: data.description,
-          tags: data.tags,
         })
         .eq("id", presentationId);
 
@@ -151,12 +148,6 @@ export default function EditPresentationModal({
           <Textarea id="description" {...register("description")} />
         </div>
 
-        <div>
-          <Label className="text-muted-foreground" htmlFor="tags">
-            Tags
-          </Label>
-          <Textarea id="tags" {...register("tags")} />
-        </div>
 
         <div>
           <Label htmlFor="files">Upload New Resources</Label>

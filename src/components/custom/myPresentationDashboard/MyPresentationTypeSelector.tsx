@@ -18,7 +18,7 @@ export const MyPresentationSelector = ({
   const [public_type, setPublic] = useState<boolean>(true);
   return (
     <div
-      className={`grid grid-cols-1 items-center justify-center w-full ${className}`}
+      className={`  w-full ${className}`}
     >
       <div className="flex justify-center">
         <Button
@@ -42,11 +42,11 @@ export const MyPresentationSelector = ({
       </div>
       {public_type ? (
         <div className="w-full flex flex-col justify-center items-center pt-2">
-          <MyPresentationList presentations={public_presentations} />
+          <MyPresentationList className="p-10" presentations={public_presentations} />
         </div>
       ) : (
         <div className="w-full flex flex-col justify-center items-center pt-2">
-          <MyPresentationList presentations={private_presentations} />
+          <MyPresentationList className="p-10"  presentations={private_presentations} />
         </div>
       )}
     </div>

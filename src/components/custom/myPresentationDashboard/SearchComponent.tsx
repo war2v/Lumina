@@ -22,7 +22,7 @@ export const SearchComponent = ({presentations, className, listClassName}: Searc
     return (
         <div className={cn("w-full", className)}>
             <SimpleSearchBar text="Search Presentation's"  query={query} onChange={setQuery} />
-            <div>
+            <div className="h-full">
                 <MyPresentationList className={listClassName} presentations={filtered ? filtered : null}/>
             </div>
 

@@ -9,6 +9,26 @@ export type Resource = {
     uploaded_by: string;
 }
 
+export interface PresentationState {
+    currentSlideIndex: number;
+    isFullscreen: boolean;
+    isNotesViewOpen: boolean;
+}
+
+export interface SlideData {
+    id: number;
+    index: number;
+    title: string;
+    notes: string; // Presenter notes
+    asset_paths: PresentationAsset[]; // Assets associated with this slide
+    // Add layout information, text blocks, etc.
+}
+
+export interface PresentationAsset {
+    id: number;
+    file_path: string; // e.g., 'presentations/userX/slide1.webp'
+    // Other properties like order, alt text, etc.
+}
 
 export type Presentation = {
     id: string;

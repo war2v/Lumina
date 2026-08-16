@@ -33,7 +33,7 @@ const PresentationList = ({
                 {presentation.title}
                 <h1 className="text-muted-foreground text-sm">
                   {presentation.created_by_username}
-                  {presentation.description}
+                  {presentation.description ? presentation.description.length > 50 ? presentation.description?[0,50] + "..." : presentation.description : "" : ""}
                 </h1>
               </CardTitle>
             </CardHeader>

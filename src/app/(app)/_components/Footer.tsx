@@ -5,14 +5,14 @@ export default function Footer() {
   return (
     <footer className="py-10 px-6">
       <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
-        <div>
+        <div className='flex flex-col justify-center '>
           <h3 className="text-lg font-semibold mb-3">Flare Notes</h3>
           <p className="text-sm">
             Helping presenters share resources and keep their audiences focused and engaged.
           </p>
         </div>
 
-        <div>
+        <div className='flex flex-col justify-center '>
           <h4 className="text-md font-semibold mb-2">Quick Links</h4>
           <ul className="space-y-1 text-sm ">
             <li>
@@ -30,9 +30,9 @@ export default function Footer() {
           </ul>
         </div>
 
-        <div>
+        <div className='flex flex-col justify-center '>
           <h4 className="text-md font-semibold mb-2">Resources</h4>
-          <ul className="space-y-1 text-sm ">
+          <ul className="space-y-1 text-sm">
             <li>
               <Link href="/docs">Documentation</Link>
             </li>

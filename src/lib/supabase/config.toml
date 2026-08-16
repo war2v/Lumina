@@ -1,0 +1,4 @@
+[auth.external.google]
+enabled = true
+client_id = "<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)"
+skip_nonce_check = false

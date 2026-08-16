@@ -34,31 +34,42 @@ const Features = () => {
     return ( 
         <div className="px-4 py-10 mx-auto max-w-[100rem] sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center mb-10">
+
             <Badge variant="secondary" className="mb-3">
               Key Features
             </Badge>
+
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
               What Makes Flare Notes Different
             </h2>
+
             <p className="mt-2 ">
               Designed to keep presenters focused and audiences engaged.
             </p>
+
           </div>
+
           <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-2">
             {features.map((feature, index) => (
+
               <Card key={index} className="hover:shadow-md transition-shadow duration-300">
                 <CardContent className="p-6">
                   <div className="flex items-start space-x-3 mb-3">
+
                     <CheckCircle className="text-destructive mt-1" size={20} />
                     <h3 className="text-xl font-semibold">{feature.title}</h3>
+                    
                   </div>
+
                   <p className="text-sm ">
                     {feature.description}
                   </p>
                 </CardContent>
               </Card>
+
             ))}
           </div>
+
         </div>
      );
 }

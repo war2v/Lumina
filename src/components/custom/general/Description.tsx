@@ -23,37 +23,35 @@ const Description = ({description, tags, date, endDate, id, shareLink}: Descript
     };
 
     return ( 
-        <Card className="h-full flex flex-col gap-4 justify-between p-4">
+        <Card className=" flex flex-col gap-4 justify-between p-4 h-full w-full">
             <CardHeader>
                 <CardTitle>Details</CardTitle>
             </CardHeader>
+           
             
-            <div className="flex flex-col pb-2 bg-opacity-5 bg-black p-2 rounded-lg max-h-[100px] overflow-scroll">
-                <p className="text-xs text-foreground font-semibold">Description</p>
-                <p className="text-muted-foreground text-sm ">{description}</p>
-            </div>
-            
-            <div className="flex flex-col pb-2 bg-opacity-5 bg-black p-2 rounded-lg max-h-[100px] overflow-scroll">
-                <p className="text-xs text-foreground font-semibold">Date</p>
-                <p className="text-sm text-muted-foreground">{date ? new Date(date).toDateString() : ""}</p>
-                <p className="text-sm text-muted-foreground"><span className="text-primary text-lg">{date ? new Date(date).toLocaleTimeString() : ""} - {endDate ? new Date(endDate).toLocaleTimeString(): ""} </span></p>
-            </div>
-
-            <div className="flex flex-col pb-2 bg-opacity-5 bg-black p-2 rounded-lg max-h-[100px] overflow-scroll">
-                <p className="text-xs text-foreground font-semibold">Tags</p>
-                <p className="text-sm text-muted-foreground">{tags}</p>
-            </div>
-            
-            <div className="flex flex-col pb-2 bg-opacity-5 bg-black p-2 rounded-lg max-h-[100px] overflow-scroll">
-                <p className="text-xs text-foreground font-semibold">Invite Code</p>
-                <div className="flex">
-                    <Input className="bg-background" value={shareLink} readOnly />
-                    <Button onClick={handleCopy}>
-                        <LinkIcon className="mr-1 h-4 w-4" />
-                        {copied ? 'Copied!' : 'Copy Link'}
-                    </Button>
+                <div className="flex flex-col pb-2 bg-opacity-5 bg-black p-2 rounded-lg max-h-[100px] overflow-scroll">
+                    <p className="text-xs text-foreground font-semibold">Description</p>
+                    <p className="text-muted-foreground text-sm ">{description}</p>
                 </div>
-            </div>
+                
+                <div className="flex flex-col pb-2 bg-opacity-5 bg-black p-2 rounded-lg max-h-[100px] overflow-scroll">
+                    <p className="text-xs text-foreground font-semibold">Date</p>
+                    <p className="text-sm text-muted-foreground">{date ? new Date(date).toDateString() : "No Start Date Set..."}</p>
+                    <p className="text-sm text-muted-foreground"><span className="text-primary text-lg font-bold">{endDate? `${date ? new Date(date).toLocaleTimeString() : ""} - ${endDate ? new Date(endDate).toLocaleTimeString(): ""}`: "No End Date..."} </span></p>
+                </div>
+
+                
+                <div className="flex flex-col pb-2 bg-opacity-5 bg-black p-2 rounded-lg max-h-[100px] overflow-scroll">
+                    <p className="text-xs text-foreground font-semibold">Invite Code</p>
+                    <div className="flex">
+                        <Input className="bg-background" value={shareLink} readOnly />
+                        <Button onClick={handleCopy}>
+                            <LinkIcon className="mr-1 h-4 w-4" />
+                            {copied ? 'Copied!' : 'Copy Link'}
+                        </Button>
+                    </div>
+                </div>
+            
            
         </Card>
      );

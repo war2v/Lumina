@@ -12,7 +12,7 @@ interface SwitcherProps {
   resources: Resource[] | null; 
   id: string;
   projectId: string;
-  joinCode: string;
+  joinCode?: string;
 }
 
 export const Switcher = ({resources, id, projectId, joinCode}: SwitcherProps) => {
@@ -83,7 +83,7 @@ export const Switcher = ({resources, id, projectId, joinCode}: SwitcherProps) =>
                     </div>
                 }
                 <div className="flex w-full justify-center ">
-                    <QRJoinCode joinCode={joinCode} presentation_id={projectId} />
+                    <QRJoinCode joinCode={joinCode ? joinCode : ""} presentation_id={projectId} />
                 </div>
             </Card>
         </div>

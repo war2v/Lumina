@@ -3,10 +3,13 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/browserClient';
 import type { User } from '@supabase/supabase-js';
+import { Account } from '@/app/types';
+import { getAccount } from '@/lib/queries/client/getAccount';
 
 export function useUser() {
     const supabase = createClient();
   const [user, setUser] = useState<User | null>(null);
+  const [account, setAccount] = useState<Account | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -15,9 +18,8 @@ export function useUser() {
         data: { user },
       } = await supabase.auth.getUser();
       setUser(user);
-      
-      
-      
+      const account = await getAccount();
+      setAccount(account);
       setLoading(false);
     };
 
@@ -30,5 +32,5 @@ export function useUser() {
     return () => listener.subscription.unsubscribe();
   }, [supabase.auth]);
 
-  return { user, loading };
+  return { user, account, loading };
 }

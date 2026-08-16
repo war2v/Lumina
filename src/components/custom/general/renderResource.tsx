@@ -24,7 +24,6 @@ export const renderResource = (currentResource: Resource) => {
           src={url}
           alt={fileName}
           fill
-          className="rounded "
         />
       );
 
@@ -34,7 +33,7 @@ export const renderResource = (currentResource: Resource) => {
         <iframe
           src={url}
           title={fileName}
-          className="w-full h-[600px] rounded  shadow"
+          className="w-full min-h-[600px] rounded  shadow"
         />
       );
 
@@ -72,7 +71,7 @@ export const renderResource = (currentResource: Resource) => {
         <iframe
           
           title={fileName}
-          className="w-full h-[600px] rounded "
+          className="w-full min-h-[600px] rounded "
         />
       );
 
@@ -89,7 +88,7 @@ export const renderResource = (currentResource: Resource) => {
         <iframe
           src={url}
           title={fileName}
-          className="w-full h-96 rounded bg-white"
+          className="w-full min-h-96 rounded bg-white"
         />
       );
 

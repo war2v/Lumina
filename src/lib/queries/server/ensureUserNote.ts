@@ -7,6 +7,10 @@ export const ensureUserNote = async (presentationId: string) => {
 
   const { user } = await getUser();
 
+  if(!user){
+    return "No User"
+  }
+
   const id = user?.id;
     if (id) {
       const { data: existingNote, error: fetchError } = await supabase

@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { redirect } from "next/navigation";
-import { UnifiedDashboard } from "@/components/custom/Dashboards/Unified";
-import { PresenterDashboard } from "@/components/custom/Dashboards/Presenter";
-import { AttendeeDashboard } from "@/components/custom/Dashboards/Attendee";
+import { UnifiedDashboard } from "@/components/custom/Dashboard_Components/Unified";
+import { PresenterDashboard } from "@/components/custom/Dashboard_Components/Presenter";
+import { AttendeeDashboard } from "@/components/custom/Dashboard_Components/Attendee";
 import CreatePresentationModal from "@/components/custom/Modals/CreatePresentationModal";
 import { getUserResources } from "@/lib/queries/client/getUserResource";
 import { Note, Presentation, Resource } from "@/app/types";
@@ -40,28 +40,12 @@ export default function Dashboard({
     redirect("/login");
   }
 
- 
-
   return (
     <div className={className}>
-
-      {dashboard === "unified" && (
-        <UnifiedDashboard
-          resources={resources}
-          notes={notes}
-          presentations={presentations}
-        />
-      )}
-      {dashboard === "presenter" && (
-        <PresenterDashboard
-          resources={resources}
-          presentations={presentations}
-        />
-      )}
-      {dashboard === "attendee" && <AttendeeDashboard />}
-      <CreatePresentationModal
-        open={createPresModal}
-        onOpenChange={openCreatePresModal}
+      <UnifiedDashboard
+        resources={resources}
+        notes={notes}
+        presentations={presentations}
       />
     </div>
   );

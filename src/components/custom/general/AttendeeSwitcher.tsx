@@ -95,7 +95,7 @@ export const AttendeeSwitcher = ({
             />
           </div>
         ) : current === "viewer" ? (
-          <div>
+          <div className="w-full">
             <CurrentLocalResource
               className=""
               title="User"
