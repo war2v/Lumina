@@ -14,13 +14,7 @@ import SlideOrganizer from "./SlideOrganizer";
 import {DragDropProvider, useDraggable} from '@dnd-kit/react';
 import Image from "next/image";
 
-function Draggable() {
-  const {ref} = useDraggable({id: 'draggable'});
 
-  return <div ref={ref}>
-    <Image alt="fsf" src={"/bg.jpg"} width={100} height={100}></Image>
-    </div>;
-  }
 
 
 
@@ -104,7 +98,7 @@ export default function PresenterViewer({
           projectId={id}
           className="w-full h-fill"
         />
-        <div className="h-fill w-1/4 flex justify-center items-center ">
+        <div className="h-fill w-full flex justify-center items-center ">
           <SlideOrganizer
             resources={resources ? resources : []}
             currentSlideIndex={state.currentSlideIndex}
@@ -112,11 +106,7 @@ export default function PresenterViewer({
             getAssetUrl={getAssetUrl}
           />
 
-          <DragDropProvider>
-            <h1>Slides</h1>
-            
-            <Draggable/>
-          </DragDropProvider>
+          
           
         </div>
         <div className="h-fill flex gap-4 flex-col  justify-center">

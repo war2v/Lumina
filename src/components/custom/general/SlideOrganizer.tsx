@@ -1,5 +1,5 @@
 // components/presentations/SlideOrganizer.tsx
-import { DragDropProvider } from "@dnd-kit/react";
+import { DragDropProvider, useDraggable } from "@dnd-kit/react";
 import React, { FC, memo } from "react";
 import { Resource } from "@/app/types";
 import SlideThumbnail from "./SlideThumbnail";
@@ -19,14 +19,27 @@ const SlideOrganizer: FC<SlideOrganizerProps> = ({
   onSlideClick,
   getAssetUrl,
 }) => {
+  const {ref} = useDraggable({
+            id: 'draggable',
+      });
+
+  const ref_list: [(element: Element | null) => void] = [ref]
+  for (let i = 0; i < resources.length - 1; i++){
+     const {ref} = useDraggable({
+            id: i,
+      });
+    ref_list.push(ref)
+  }
+  
   return (
     <DragDropProvider>
       <Card className="h-full w-full overflow-y-auto p-4">
         <CardTitle>Slides</CardTitle>
 
-        <div className="flex flex-col gap-3 max-h-[750px] overflow-scroll p-2">
+        <div className="flex w-full gap-3 max-h-[750px] overflow-scroll p-2">
           {resources.map((resource, index) => (
             <SlideThumbnail
+              ref={ref_list[index]}
               key={resource.id}
               resource={resource}
               index={index}
