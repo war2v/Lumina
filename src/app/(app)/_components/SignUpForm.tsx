@@ -10,10 +10,12 @@ import { Button } from "@/components/ui/button";
 
 import { SignUpSchema, SignUpFormData } from "@/schema/AuthSchema";
 import Footer from "../_components/Footer";
-
+import { toast } from "sonner";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createClient } from "@/lib/supabase/browserClient";
+
+
 
 const SignUpForm = () => {
   const router = useRouter();
@@ -40,9 +42,10 @@ const SignUpForm = () => {
     });
 
     if (error) {
+      toast.error("Failed to create account");
       ////console.log(error.message);
     } else {
-      ////console.log("Success");
+      toast.success("Account created successfully");
       router.push("/sign-in");
     }
   };
@@ -94,7 +97,6 @@ const SignUpForm = () => {
             <Button type="submit" disabled={isSubmitting}>
               Sign Up
             </Button>
-            <Button variant="outline">Sign Up Using Google</Button>
             <p>
               Need an Account?
               <Link href="/sign-up" className="text-red-500">
