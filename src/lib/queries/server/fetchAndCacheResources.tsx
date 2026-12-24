@@ -1,7 +1,7 @@
 "use client"
 
 async function fetchAndCacheResources(url: string){
-    let cache = await caches.open('resource-cache-v1');
+    const cache = await caches.open('resource-cache-v1');
     let response = await cache.match(url);
 
     if (response) {

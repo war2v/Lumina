@@ -6,13 +6,15 @@ import Description from "@/components/custom/general/Description";
 import { Presentation, PresentationState, Resource } from "@/app/types";
 import CurrentResource from "@/components/custom/general/CurrentResource";
 import { Container } from "@/components/custom/general/Contatiner";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
+import { setCurrentResource } from "@/lib/actions/setCurrentResource";
+import { reorderResources } from "@/lib/actions/reorderResources";
+import { resourceIndex } from "@/lib/slideState";
 import { supabase } from "@/lib/supabase/supabase-client";
 import SlideOrganizer from "./SlideOrganizer";
 
 
-import {DragDropProvider, useDraggable} from '@dnd-kit/react';
-import Image from "next/image";
 
 
 
@@ -27,38 +29,60 @@ export default function PresenterViewer({
   presentation: Presentation;
   resources?: Resource[] | null;
 }) {
-  const [state, setState] = useState<PresentationState>({
-    currentSlideIndex: 0,
-    isFullscreen: false,
-    isNotesViewOpen: false,
-  });
-
-  const totalSlides = resources ? resources.length : 0;
-
-  // --- Control Logic ---
-
-  const goToSlide = useCallback(
-    (index: number) => {
-      if (index >= 0 && index < totalSlides) {
-        setState((s) => ({ ...s, currentSlideIndex: index }));
-        console.log("here", typeof index, " ", state.currentSlideIndex);
-      }
-    },
-    [totalSlides],
+  const [order, setOrder] = useState<{ source: typeof resources; slides: Resource[] } | null>(null);
+  const slides = order && order.source === resources ? order.slides : resources ?? [];
+  const [selectedId, setSelectedId] = useState<string | null>(
+    resourceIndex(resources ?? [], presentation.current_resource_id) >= 0 ? String(presentation.current_resource_id) : resources?.[0]?.id ?? null
   );
+  const [isSavingOrder, setIsSavingOrder] = useState(false);
+  const publishQueue = useRef<Promise<void>>(Promise.resolve());
+  const initializedPresentation = useRef<string | null>(null);
 
-  const nextSlide = useCallback(() => {
-    goToSlide(state.currentSlideIndex + 1);
-  }, [state.currentSlideIndex, goToSlide]);
+  const selectedIndex = resourceIndex(slides, selectedId);
+  const currentSlideIndex = selectedIndex < 0 ? 0 : selectedIndex;
+  const state: PresentationState = { currentSlideIndex, isFullscreen: false, isNotesViewOpen: false };
 
-  const prevSlide = useCallback(() => {
-    goToSlide(state.currentSlideIndex - 1);
-  }, [state.currentSlideIndex, goToSlide]);
+  useEffect(() => {
+    if (initializedPresentation.current === id || !slides.length) return;
+    initializedPresentation.current = id;
+    if (resourceIndex(slides, presentation.current_resource_id) < 0) {
+      publishQueue.current = publishQueue.current.then(() => setCurrentResource(String(slides[0].id), id))
+        .catch(() => { toast.error("Could not publish the initial slide."); });
+    }
+  }, [id, slides, presentation.current_resource_id]);
+
+  const goToSlide = useCallback((index: number) => {
+    const slide = slides[index];
+    if (!slide) return;
+    setSelectedId(String(slide.id));
+    publishQueue.current = publishQueue.current.then(() => setCurrentResource(String(slide.id), id))
+      .catch(() => { toast.error("Could not publish the current slide."); });
+  }, [slides, id]);
+
+  const nextSlide = useCallback(() => goToSlide(currentSlideIndex + 1), [currentSlideIndex, goToSlide]);
+  const prevSlide = useCallback(() => goToSlide(currentSlideIndex - 1), [currentSlideIndex, goToSlide]);
+
+  const onReorder = async (ordered: Resource[]) => {
+    if (isSavingOrder || ordered.every((slide, index) => slide.id === slides[index]?.id)) return;
+    const previous = slides;
+    setOrder({ source: resources, slides: ordered });
+    setIsSavingOrder(true);
+    try {
+      await reorderResources(id, ordered.map((slide) => String(slide.id)));
+    } catch {
+      setOrder({ source: resources, slides: previous });
+      toast.error("Could not save slide order. Refresh to reload the stored order.");
+    } finally {
+      setIsSavingOrder(false);
+    }
+  };
 
   // --- Input Handling (Minimal Cognitive Load) ---
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName))) return;
       if (event.key === "ArrowRight" || event.key === " ") {
         nextSlide();
         event.preventDefault();
@@ -94,15 +118,17 @@ export default function PresenterViewer({
           prevSlide={prevSlide}
           state={state}
           joinCode={presentation.invite_code}
-          resources={resources ? resources : null}
+          resources={slides}
           projectId={id}
           className="w-full h-fill"
         />
         <div className="h-fill w-full flex justify-center items-center ">
           <SlideOrganizer
-            resources={resources ? resources : []}
+            resources={slides}
             currentSlideIndex={state.currentSlideIndex}
             onSlideClick={goToSlide}
+            onReorder={onReorder}
+            disabled={isSavingOrder}
             getAssetUrl={getAssetUrl}
           />
 

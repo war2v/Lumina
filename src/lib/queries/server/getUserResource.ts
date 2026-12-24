@@ -22,5 +22,5 @@ export const getUserResources = async () => {
         throw new Error('Error Fetchin Data.')
     }
 
-    return data
+    return data.map((resource) => ({ ...resource, id: String(resource.id) }))
 }

@@ -8,7 +8,7 @@ interface getAnalyticsProps {
 
 export const getAnalytics = async ({presentation_id}:getAnalyticsProps) => {
 
-    let { data, error } = await supabase
+    const { data, error } = await supabase
     .from('analytics')
     .select(`
         *

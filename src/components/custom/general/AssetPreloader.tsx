@@ -1,77 +1,34 @@
-"use client"
-import { Resource } from "@/app/types";
-import { useEffect, useState } from "react";
+"use client";
 
-interface AssetpreloaderProps {
-    children: React.ReactNode;
-    presentationId: string;
-    resources?: Resource[] | null;
-}
+import { useEffect, type ReactNode } from "react";
+import type { Resource } from "@/app/types";
 
-interface PresentationResource {
-    id: number;
-    file_path: string; // Supabase Storage Path
-}
-
-export const AssetPreloader = ({ children, presentationId, resources }: AssetpreloaderProps) => {
-    const [isLoading, setIsLoading] = useState<boolean>(true);
-    const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (typeof window === 'undefined' || !('caches' in window)) {
-            setIsLoading(false);
-            return;
+export function AssetPreloader({ children, presentationId, resources }: {
+  children: ReactNode; presentationId: string; resources?: Resource[] | null;
+}) {
+  useEffect(() => {
+    const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_PRESENTATION_RESOURCES_URL;
+    if (!("caches" in window) || !baseUrl || !resources?.length) return;
+    let canceled = false;
+    async function preload() {
+      const cache = await caches.open("resource-cache-v1");
+      let next = 0;
+      async function worker() {
+        while (!canceled && resources && next < resources.length) {
+          const resource = resources[next++];
+          const url = baseUrl + resource.file_path;
+          try {
+            if (!(await cache.match(url))) await cache.add(url);
+          } catch {
+            // A failed preload must not prevent the presentation from opening.
+          }
         }
-        
-        async function preLoadDynamicAssets() {
-            if (!resources) {
-                console.log('No Resources to pre-load.')
-                setIsLoading(false);
-                return
-            }
-
-            try {
-                const cache = await caches.open('resource-cache-v1');
-                console.log(`Starting download of ${resources.length} dynamic assets...`);
-
-                const results = await Promise.allSettled(
-                    resources.map(resource => cache.add(process.env.NEXT_PUBLIC_SUPABASE_PRESENTATION_RESOURCES_URL + resource.file_path))
-                )
-
-                const failures = results.filter(r => r.status === 'rejected');
-
-                if (failures.length > 0) {
-                    console.warn(`Failed to cache ${failures.length} of ${resources.length} assets.`);
-                    // The app can still proceed, but offline capability is reduced
-                }
-                
-                console.log("Dynamic assets pre-loading complete.");
-                setIsLoading(false);
-            } catch (error) {
-                console.error("Critical eror during assest pre-loading:", error);
-                setError("Error while preparing for offline use.");
-                setIsLoading(false);
-            }
-
-        }
-
-        preLoadDynamicAssets()
-    }, [presentationId]);
-
-    if (error) {
-        return (
-            <div>error</div>
-        )
+      }
+      await Promise.all(Array.from({ length: 3 }, worker));
     }
+    void preload().catch(() => {});
+    return () => { canceled = true; };
+  }, [presentationId, resources]);
 
-    if (isLoading) {
-        return (
-            <div>
-                <h1>Loading Presentation Assets...</h1>
-                <p>Dowloaidng content for a smooth offline experience</p>
-            </div>
-        )
-    }
-    
-    return children;
+  return children;
 }

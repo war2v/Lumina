@@ -1,18 +1,9 @@
-"use client"
+"use client";
 
 import { createClient } from "@/lib/supabase/browserClient";
 
-export async function  setCurrentResource(current_resource_id: string, projectId: string ) {
-    const supabase = createClient()
-
-    const { data: newId, error} = await supabase
-        .from('presentations')
-        .update({'current_resource_id': current_resource_id})
-        .eq('id', projectId);
-
-    if (error){
-        return new Error(error.message);
-    }
-
-    return newId;
+export async function setCurrentResource(currentResourceId: string, presentationId: string) {
+  const { error } = await createClient().from("presentations")
+    .update({ current_resource_id: currentResourceId }).eq("id", presentationId);
+  if (error) throw new Error(error.message);
 }

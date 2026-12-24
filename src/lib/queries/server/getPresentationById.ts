@@ -43,8 +43,8 @@ export const getPresentationById = async (id: string): Promise<Presentation> => 
            invite_code: invite_code,
            tags: tags,
            current_resource_id: current_resource_id,
-           start_datetime: new Date(start_datetime),
-           end_datetime: new Date(end_datetime),
+           start_datetime: start_datetime ?? undefined,
+           end_datetime: end_datetime ?? undefined,
 
        }
        

@@ -45,8 +45,8 @@ export type Presentation = {
     co_presenter_ids?: JSON;
     organization_id?: string;
     tags?: string;
-    start_datetime?: Date;
-    end_datetime?: Date;
+    start_datetime?: string;
+    end_datetime?: string;
     timezone?: string;
     questions_enabled?: boolean;
     languages?: string;
@@ -55,9 +55,9 @@ export type Presentation = {
 }
 
 export type PresentationResourceType = {
-    id: number,
+    id: string,
     created_at: string,
-    presentation_id: number,
+    presentation_id: string,
     file_name: string,
     file_path: string,
     file_type: string,
@@ -86,7 +86,7 @@ export interface ApiResponse<T> {
 
 export interface Note{
     id: string;
-    created_at: Date;
+    created_at: string;
     user_id?: string;
     presentation_id?: string;
     content?: string;

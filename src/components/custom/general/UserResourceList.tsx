@@ -11,7 +11,7 @@ import { MenuIcon } from "lucide-react";
 import { useState } from "react";
 import AddResourceToPresentationModal from "../Modals/AddResourceToPresentationModal";
 import DeleteResourceModal from "../Modals/DeleteResourceModal";
-import CreateResourceModal from "../Modals/CreateResourceModal";
+import CreateResourceModal from "./CreateResourceModal";
 import { cn } from "@/lib/utils";
 import { Presentation, Resource } from "@/app/types";
 
@@ -26,17 +26,12 @@ export const UserResourceList = ({
   resources,
   presentations,
 }: Props) => {
-  if (resources) {
-    if (resources.length < 50) {
-      for (let i = resources.length; i < 50; i++)
-        resources.push({
-          id: "",
-          file_name: "",
-          file_path: "",
-          uploaded_by: "",
-        });
-    }
-  }
+  const displayResources = [
+    ...(resources ?? []),
+    ...Array.from({ length: Math.max(0, 50 - (resources?.length ?? 0)) }, () => ({
+      id: "", file_name: "", file_path: "", uploaded_by: "", file_type: "",
+    })),
+  ];
   const [openCreateResource, setOpenCreateResource] = useState(false);
   const [openLinkResource, setLinkResource] = useState(false);
   const [resourceId, setResourceId] = useState("0");
@@ -54,7 +49,7 @@ export const UserResourceList = ({
         <h1 className="text-2xl font-bold">Resources</h1>
       </div>
       <div className="rounded-lg w-full lg:h-[800px] md:h-[500px]  overflow-scroll flex flex-col">
-        {resources?.map((resource, index) => (
+        {displayResources.map((resource, index) => (
           <div
             key={index}
             className={`grid grid-cols-4 p-2 gap-y-2 justify-center items-center ${
@@ -87,7 +82,6 @@ export const UserResourceList = ({
                     size="sm"
                     onClick={() => {
                       setResourceId(resource.id);
-                      console.log(resource.id);
                       setLinkResource(true);
                     }}
                   >
@@ -115,7 +109,7 @@ export const UserResourceList = ({
       <AddResourceToPresentationModal
         resource_id={resourceId}
         resource_name={
-          resources && resourceId ? resources[Number(resourceId)].file_name : ""
+          resources?.find((resource) => resource.id === resourceId)?.file_name ?? ""
         }
         presentations={presentations}
         open={openLinkResource}
@@ -129,6 +123,7 @@ export const UserResourceList = ({
       <CreateResourceModal
         open={openCreateResource}
         onOpenChange={setOpenCreateResource}
+        presentations={presentations}
       />
     </div>
   );

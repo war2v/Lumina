@@ -16,7 +16,6 @@ import { renderResource } from "./renderResource";
 import { PresentationState, Resource } from "@/app/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import fetchAndCacheResources from "@/lib/queries/server/fetchAndCacheResources";
 import Image from "next/image";
 import SlideRenderer from "@/components/custom/general/SlideRenderer";
 import { supabase } from "@/lib/supabase/supabase-client";
@@ -45,25 +44,6 @@ const CurrentResource = ({
   const totalSlides = resources ? resources.length : 0;
   const [isFullscreen, setIsFullscreen] = useState(false);
   const r_ref = useRef<HTMLDivElement>(null);
-  const [url, setUrl] = useState<string | undefined>();
-
-  useEffect(() => {
-    const getImage = async () => {
-      if (resources && resources?.length > 0) {
-        const response = await fetchAndCacheResources(resources[0].file_path);
-        if (response) {
-          setUrl(URL.createObjectURL(response));
-          console.log("here");
-        }
-      }
-    };
-
-    getImage();
-  }, []);
-
-
-
-
   const getAssetUrl = useMemo(() => {
     // This function encapsulates the logic to get the correct URL
     // using your Supabase bucket name and asset paths.

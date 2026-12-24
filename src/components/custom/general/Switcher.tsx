@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useRef, useState } from "react";
-import CurrentResource from "./CurrentResource";
+import CurrentLocalResource from "./CurrentLocalResource";
 import NoteEditor from "./NoteEditor";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -75,7 +75,7 @@ export const Switcher = ({resources, id, projectId, joinCode}: SwitcherProps) =>
                 {
                 current === "resources" ? 
                     <div ref={r_ref} className={`w-full h-full`}>
-                        <CurrentResource className={`h-[500px] ${isFullscreen ? "h-screen" : ""}`}  resources={resources} id={id} projectId={projectId} />
+                        <CurrentLocalResource className={`h-[500px] ${isFullscreen ? "h-screen" : ""}`} resources={resources} title="Resources" />
                     </div>
                 :
                     <div ref={n_ref} className={`h-[500px] w-full ${isFullscreen ? "h-full w-full" : ""}`}>

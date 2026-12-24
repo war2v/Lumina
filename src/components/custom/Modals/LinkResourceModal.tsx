@@ -1,30 +1,17 @@
 "use client";
 
-import BaseModal from "./BaseModal";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from "@/components/ui/select";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { createClient } from "@/lib/supabase/browserClient";
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Resource } from "@/app/types";
-import ResourceList from "../general/ResourceList";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Label } from "@/components/ui/label";
+import type { Resource } from "@/app/types";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { linkResource, linkErrorMessage } from "@/lib/actions/linkResource";
+import BaseModal from "./BaseModal";
+import ResourceList from "../general/ResourceList";
 
-export default function LinkResourceModal({
-  open,
-  onOpenChange,
-  presentation_id,
-  presentation_title,
-  resources,
-  linked_resources
-}: {
+export default function LinkResourceModal({ open, onOpenChange, presentation_id, presentation_title, resources, linked_resources }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   presentation_id: string;
@@ -32,79 +19,63 @@ export default function LinkResourceModal({
   resources: Resource[] | undefined;
   linked_resources: Resource[] | undefined;
 }) {
-  const [resourceIds, setResourceIDs] = useState<Resource[]>([]);
+  const router = useRouter();
+  const [selected, setSelected] = useState<string[]>([]);
+  const [linking, setLinking] = useState(false);
+  const linked = new Set(linked_resources?.map((resource) => resource.id));
 
+  function changeOpen(next: boolean) {
+    if (linking) return;
+    if (!next) setSelected([]);
+    onOpenChange(next);
+  }
 
-  const updateResourcesIds = (resource: Resource) => {
-    setResourceIDs(prev => {
-      const exists = prev.some(item => item.id === resource.id);
-
-      if (exists) {
-        return prev.filter(item => item.id !== resource.id);
-      } else {
-        return [...prev, resource];
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (linking || !selected.length) return;
+    setLinking(true);
+    const failed: string[] = [];
+    let firstError = "";
+    let count = 0;
+    try {
+      for (const resourceId of selected) {
+        try {
+          await linkResource(presentation_id, resourceId);
+          count++;
+        } catch (error) {
+          failed.push(resourceId);
+          firstError ||= linkErrorMessage(error);
+        }
       }
-    });
-    
-  };
-
-  const onSubmit = async () => {
-  
-    //linkResources(presentation_id, resourceIds)
-    const ids = []
-    for (let i = 0; i<resourceIds.length; i++){
-      ids.push({
-        "resource_id": resourceIds[i].id,
-        "presentation_id": presentation_id,
-      })
-    }
-    const supabase = createClient();
-    const {data, error} = await supabase
-      .from('resource_associations')
-      .insert(ids)
-      .select()
-
-    if(error){
-      switch(error.message){
-        case 'duplicate key value violates unique constraint "resource_associations_pkey"':
-          toast("Resource already linked to presentation.");
-          break;
-        default:
-          toast(error.message);
+      if (count) {
+        toast.success(`Linked ${count} resource(s).`);
+        router.refresh();
       }
+      setSelected(failed);
+      if (failed.length) toast.error(firstError);
+      else onOpenChange(false);
+    } finally {
+      setLinking(false);
     }
-    
-    
-    console.log(data)
-  };
-
-
+  }
 
   return (
-    <BaseModal
-      title="Select Resource"
-      open={open}
-      onOpenChange={onOpenChange}
-    >
-      <form onSubmit={onSubmit} className="flex flex-col gap-y-2">
-        <h1 className="text-xs text-muted-foreground">Current Presentation</h1>
-        <h1 className="text-sm bg-black bg-opacity-5 rounded-lg p-2">{presentation_title}</h1>
-        <ResourceList presentation_id={presentation_id} rl_className="h-[200px] max-w-[400px] overflow-scroll" resources={linked_resources ? linked_resources : []} />
-        
-        <div className="max-h-[100px] border-muted border rounded-md shadow-md overflow-scroll p-2 ">
-          {resources?.map((resource, index) => (
-          <div className="flex items-center justify-between p-2 w-[300px] overflow-scroll" key={resource.id}>
-            <Checkbox type="button" onClick={() => {updateResourcesIds(resource);}} />
-            <Label className="bg-muted w-full flex items-center justify-center rounded-sm py-2 mx-1">
-              {resource.file_name}
-            </Label>
-          </div>
+    <BaseModal title="Select Resource" open={open} onOpenChange={changeOpen}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+        <p className="text-sm">{presentation_title}</p>
+        <ResourceList presentation_id={presentation_id} resources={linked_resources ?? []} />
+        <div className="max-h-48 overflow-auto space-y-2">
+          {resources?.map((resource) => (
+            <div key={resource.id} className="flex items-center gap-2">
+              <Checkbox id={`link-resource-${resource.id}`} checked={linked.has(resource.id) || selected.includes(resource.id)}
+                disabled={linking || linked.has(resource.id)} onCheckedChange={(checked) => {
+                  setSelected((previous) => checked ? [...previous, resource.id] : previous.filter((id) => id !== resource.id));
+                }} />
+              <Label htmlFor={`link-resource-${resource.id}`}>{resource.file_name}{linked.has(resource.id) ? " (linked)" : ""}</Label>
+            </div>
           ))}
-
         </div>
-        
-          
-        <Button type="button" onClick={onSubmit}>Link</Button>
+        <Button type="submit" disabled={linking || !selected.length}>{linking ? "Linking…" : "Link"}</Button>
       </form>
     </BaseModal>
   );

@@ -8,8 +8,8 @@ import { useState } from "react";
 interface DescriptionProps {
     description?: string,
     tags?: string,
-    date?: Date,
-    endDate?: Date,
+    date?: string,
+    endDate?: string,
     id?: string;
     shareLink?: string;
 }

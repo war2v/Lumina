@@ -7,7 +7,7 @@ import NoteEditor from "@/components/custom/general/NoteEditor";
 import { getResourcesById } from "@/lib/queries/server/getResources";
 import { Container } from "@/components/custom/general/Contatiner";
 import { AttendeeSwitcher } from "@/components/custom/general/AttendeeSwitcher";
-import { joinPresentationAnon } from "@/lib/presentation_analytics";
+import { joinPresentationAnon } from "@/lib/queries/server/joinPresentation";
 import { getAccount } from "@/lib/queries/server/getAccount";
 import { Account } from "@/app/types";
 import UnifiedAnalyticsTracker from "@/components/custom/Analytics/AnalyticsTracker";
@@ -38,7 +38,7 @@ const ViewerPresentationPage = async ({
   }
 
   if(user){
-    joinPresentationAnon(presentation.id, true, user)
+    await joinPresentationAnon(presentation.id, true, user)
   } 
   
 

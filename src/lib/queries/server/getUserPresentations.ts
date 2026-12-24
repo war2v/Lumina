@@ -27,7 +27,7 @@ export const getUserPresentations = async () => {
     if(data){
         for(let i = 0; i < data.length; i++){
             pres_data.push({
-                id: data[i]?.id,
+                id: String(data[i].id),
                 created_at: data[i]?.created_at,
                 title: data[i]?.title,
                 description: data[i]?.description,

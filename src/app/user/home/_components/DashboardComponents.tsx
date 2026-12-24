@@ -1,13 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
-import { redirect } from "next/navigation";
+
 import { UnifiedDashboard } from "@/components/custom/Dashboard_Components/Unified";
-import { PresenterDashboard } from "@/components/custom/Dashboard_Components/Presenter";
-import { AttendeeDashboard } from "@/components/custom/Dashboard_Components/Attendee";
-import CreatePresentationModal from "@/components/custom/Modals/CreatePresentationModal";
-import { getUserResources } from "@/lib/queries/client/getUserResource";
-import { Note, Presentation, Resource } from "@/app/types";
-import { User } from "@supabase/supabase-js";
+import type { Note, Presentation } from "@/app/types";
+import type { User } from "@supabase/supabase-js";
 
 interface Props {
   className?: string;
@@ -15,38 +10,7 @@ interface Props {
   user: User | null;
   notes: Note[];
 }
-export default function Dashboard({
-  user,
-  className,
-  presentations,
-  notes,
-}: Props) {
-  const [dashboard, setDashboard] = useState("unified");
-  const [createPresModal, openCreatePresModal] = useState(false);
-  const [resources, setResources] = useState<Resource[]>([]);
 
-  console.log();
-
-  useEffect(() => {
-    const getResources = async () => {
-      const resources = await getUserResources();
-      setResources(resources);
-    };
-    getResources();
-    setDashboard("unified");
-  }, []);
-
-  if (!user) {
-    redirect("/login");
-  }
-
-  return (
-    <div className={className}>
-      <UnifiedDashboard
-        resources={resources}
-        notes={notes}
-        presentations={presentations}
-      />
-    </div>
-  );
+export default function Dashboard({ className, presentations, notes }: Props) {
+  return <UnifiedDashboard className={className} resources={[]} notes={notes} presentations={presentations} />;
 }

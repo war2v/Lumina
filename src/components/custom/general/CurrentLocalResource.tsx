@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState } from "react";
 import { renderResource } from "./renderResource";
 import { Resource } from "@/app/types";
+import { wrapSlideIndex } from "@/lib/slideState";
 
 interface CurrentResourceProps {
   resources: Resource[] | null;
@@ -18,7 +19,7 @@ const CurrentLocalResource = ({
 
    const [localId, setLocalId] = useState(0);
    
-  if (!resources) {
+  if (!resources?.length) {
     return (
       <Card>
         <CardHeader>
@@ -31,30 +32,14 @@ const CurrentLocalResource = ({
     );
   }
 
-   const incrementCurrentResourceItem = () => {
-      if(resources){
-        if (localId > resources.length - 1) {
-          setLocalId(0)
-        } else {
-          setLocalId(localId + 1)
-        }
-    };
-   }
-  
-    const decrementCurrentResourceItem = () => {
-      if(resources){
-        if (Number(localId) === 0) {
-          setLocalId(Number((resources.length - 1)));
-        } else {
-          setLocalId(localId - 1);
-        }
-      }
-    };
-   
+  const incrementCurrentResourceItem = () => {
+    setLocalId((index) => wrapSlideIndex(index + 1, resources.length));
+  };
+  const decrementCurrentResourceItem = () => {
+    setLocalId((index) => wrapSlideIndex(index - 1, resources.length));
+  };
 
- 
-
-  const userCurrentResource = resources[localId];
+  const userCurrentResource = resources[wrapSlideIndex(localId, resources.length)];
 
 
   return (
@@ -76,7 +61,7 @@ const CurrentLocalResource = ({
           </Button>
           <p className="text-sm text-muted-foreground">
             {userCurrentResource
-              ? `${localId + 1} of ${resources.length}`
+              ? `${wrapSlideIndex(localId, resources.length) + 1} of ${resources.length}`
               : `0 of ${resources.length}`}
           </p>
           <Button

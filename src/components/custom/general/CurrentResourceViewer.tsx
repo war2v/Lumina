@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRealtimeCurrentResource } from "@/hooks/useRealtimeCurrentResource";
 import { renderResource } from "./renderResource";
 import { Resource } from "@/app/types";
+import { resourceIndex } from "@/lib/slideState";
 
 interface CurrentResourceProps {
   resources: Resource[] | null;
@@ -34,7 +35,8 @@ const CurrentResourceViewer = ({
   }
 
   //////console.log(id)
-  const currentResource = resources[id];
+  const index = resourceIndex(resources, id);
+  const currentResource = index >= 0 ? resources[index] : undefined;
 
   //////console.log(currentResource)
 
@@ -49,12 +51,12 @@ const CurrentResourceViewer = ({
         <div
           className={`w-full h-full flex items-center justify-center bg-gray-100 rounded-md overflow-hidden relative ${className}`}
         >
-          {renderResource(currentResource)}
+          {currentResource ? renderResource(currentResource) : <p>No resource selected.</p>}
         </div>
         <div className="flex items-center justify-center w-full mt-4">
           <p className="text-sm text-muted-foreground">
             {currentResource
-              ? `${id} of ${resources.length}`
+              ? `${index + 1} of ${resources.length}`
               : `0 of ${resources.length}`}
           </p>
         </div>

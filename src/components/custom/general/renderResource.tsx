@@ -1,12 +1,12 @@
 import { Resource } from "@/app/types";
 import Image from "next/image";
 
-export const renderResource = (currentResource: Resource) => {
+export const renderResource = (currentResource: Resource, assetUrl?: string) => {
   if (!currentResource) {
     return <p className="text-muted-foreground">No resource selected.</p>;
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_PRESENTATION_RESOURCES_URL + currentResource.file_path;
+  const url = assetUrl ?? process.env.NEXT_PUBLIC_SUPABASE_PRESENTATION_RESOURCES_URL + currentResource.file_path;
   const fileType = currentResource.file_type;
   const fileName = currentResource.file_name || "file";
 

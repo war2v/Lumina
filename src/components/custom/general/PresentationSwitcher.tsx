@@ -14,6 +14,7 @@ import {
   PresentationIcon,
 } from "lucide-react";
 import CreatePresentationModal from "../Modals/CreatePresentationModal";
+import CreateResourceModal from "./CreateResourceModal";
 import { NotesContent } from "@/app/user/home/notes/content";
 
 interface PresentationSwitcherProps {
@@ -28,6 +29,7 @@ export const PresentationSwitcher = ({
 }: PresentationSwitcherProps) => {
   const [tab, setTabs] = useState("presentation");
   const [createPresentation, openCreatePresentation] = useState<boolean>(false);
+  const [createResource, openCreateResource] = useState(false);
   return (
     <Container className="h-full shadow-lg rounded-lg dark:bg-black bg-white p-6 flex flex-col">
       <div className="grid grid-cols-1 gap-4  overflow-hidden">
@@ -81,7 +83,7 @@ export const PresentationSwitcher = ({
           <div className="grid grid-cols-1 w-full gap-10 h-full p-2">
             <div className="w-full h-full flex flex-col justify-center items-center">
               <div className="w-full flex justify-start p-2">
-                <Button onClick={() => openCreatePresentation(true)}>
+                <Button onClick={() => openCreateResource(true)}>
                   <PlusCircle/>Create Resource
                 </Button>
               </div>
@@ -95,10 +97,12 @@ export const PresentationSwitcher = ({
           
         )}
       </div>
+      <CreateResourceModal open={createResource} onOpenChange={openCreateResource} presentations={presentations} />
       <CreatePresentationModal
         open={createPresentation}
         onOpenChange={openCreatePresentation}
       />
+      
     </Container>
   );
 };

@@ -35,12 +35,7 @@ const MyPresentations = async () => {
 
   return (
     <Container className="p-4">
-      <div className="grid grid-cols-1 gap-4  overflow-hidden">
-        <div className="py-2">
-          <Badge>
-            <h1 className="text-muted-foreground">My Presentations</h1>
-          </Badge>
-        </div>
+      <div className="grid grid-cols-1 h- bg-gray-100 gap-4  overflow-hidden">
         <PresentationSwitcher groupedP={groupedP} resources={resources} presentations={presentations}/>
       </div>
     </Container>

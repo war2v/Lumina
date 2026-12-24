@@ -1,86 +1,64 @@
 "use client";
 
-import BaseModal from "./BaseModal";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-
-} from "@/components/ui/select";
-import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { createClient } from "@/lib/supabase/browserClient";
-import { Presentation } from "@/app/types";
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { Presentation } from "@/app/types";
+import { linkResource, linkErrorMessage } from "@/lib/actions/linkResource";
+import BaseModal from "./BaseModal";
 
-export type Resource = {
-  id: string;
-  file_name: string;
-  file_type: string;
-  bucket_path: string;
-};
-
-export default function AddResourceToPresentationModal({
-  open,
-  onOpenChange,
-  resource_id,
-  resource_name,
-  presentations,
-}: {
+export default function AddResourceToPresentationModal({ open, onOpenChange, resource_id, resource_name, presentations }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   resource_id: string;
   resource_name: string;
   presentations: Presentation[] | null;
 }) {
-  const [presId, setPresId] = useState("");
-  const [presName, setPresName] = useState<string>();
-  ////console.log(resource_id)
+  const router = useRouter();
+  const [presentationId, setPresentationId] = useState("");
+  const [linking, setLinking] = useState(false);
 
-  const onSubmit = async () => {
-    if (presId !== "") {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("resource_associations")
-        .insert({
-          presentation_id: presentations ? presentations[Number(presId)].id : -1,
-          resource_id: resource_id,
-        })
-        .select();
+  function changeOpen(next: boolean) {
+    if (linking) return;
+    if (!next) setPresentationId("");
+    onOpenChange(next);
+  }
 
-        if(error){
-          toast(error.message);
-        }
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (linking || !resource_id || !presentations?.some((p) => String(p.id) === presentationId)) return;
+    setLinking(true);
+    try {
+      await linkResource(presentationId, resource_id);
+      toast.success("Resource linked to presentation.");
+      setPresentationId("");
+      onOpenChange(false);
+      router.refresh();
+    } catch (error) {
+      toast.error(linkErrorMessage(error));
+    } finally {
+      setLinking(false);
     }
-
-  };
-
-  useEffect(() => {
-    setPresName(presentations ? presentations[Number(presId)]?.title : "")
-  }, [presId, presentations])
+  }
 
   return (
-    <BaseModal
-      title="Select Presentation"
-      open={open}
-      onOpenChange={onOpenChange}
-    >
-      <form className="border-muted border rounded-lg p-2" onSubmit={onSubmit}>
-        <h1 className="pb-4">{resource_name}</h1>
-        <Select onValueChange={(e) => setPresId(e)}>
-          <SelectTrigger className="overflow-hidden mb-2 max-w-[300px]">
-            <div className="overflow-hidden">{presName}</div>
-          </SelectTrigger>
+    <BaseModal title="Select Presentation" open={open} onOpenChange={changeOpen}>
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        <p>{resource_name}</p>
+        <Select value={presentationId} onValueChange={setPresentationId} disabled={linking || !presentations?.length}>
+          <SelectTrigger aria-label="Presentation"><SelectValue placeholder="Select a presentation" /></SelectTrigger>
           <SelectContent>
-            {presentations?.map((presentation, index) => (
-              <SelectItem key={presentation.id} value={index.toString()}>
-                <h1 className="overflow-hidden">{presentation.title}</h1>
-              </SelectItem>
+            {presentations?.map((presentation) => (
+              <SelectItem key={presentation.id} value={String(presentation.id)}>{presentation.title || "Untitled"}</SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <Button onClick={() => onOpenChange(false)}>Link</Button>
+        {!presentations?.length && <p className="text-sm text-muted-foreground">No presentations available.</p>}
+        <Button type="submit" disabled={linking || !presentationId || !resource_id}>
+          {linking ? "Linking…" : "Link"}
+        </Button>
       </form>
     </BaseModal>
   );

@@ -1,57 +1,48 @@
-// components/presentations/SlideOrganizer.tsx
-import { DragDropProvider, useDraggable } from "@dnd-kit/react";
-import React, { FC, memo } from "react";
-import { Resource } from "@/app/types";
+"use client";
+
+import { DragDropProvider } from "@dnd-kit/react";
+import { useSortable } from "@dnd-kit/react/sortable";
+import { move } from "@dnd-kit/helpers";
+import type { Resource } from "@/app/types";
 import SlideThumbnail from "./SlideThumbnail";
 import { Card, CardTitle } from "@/components/ui/card";
 
 interface SlideOrganizerProps {
   resources: Resource[];
   currentSlideIndex: number;
-  onSlideClick: (index: number) => void; // Function to trigger slide change in parent
+  onSlideClick: (index: number) => void;
+  onReorder: (resources: Resource[]) => void;
   getAssetUrl: (path: string) => string;
-  //onReorder: (oldIndex: number, newIndex: number) => void;
+  disabled?: boolean;
 }
 
-const SlideOrganizer: FC<SlideOrganizerProps> = ({
-  resources,
-  currentSlideIndex,
-  onSlideClick,
-  getAssetUrl,
-}) => {
-  const {ref} = useDraggable({
-            id: 'draggable',
-      });
+function SortableSlide({ index, resource, currentSlideIndex, getAssetUrl, onSlideClick, disabled }: {
+  index: number; resource: Resource; currentSlideIndex: number;
+  getAssetUrl: (path: string) => string; onSlideClick: (index: number) => void; disabled: boolean;
+}) {
+  const { ref, handleRef, isDragging, isDropTarget } = useSortable({ id: String(resource.id), index, disabled });
+  return <SlideThumbnail ref={ref} handleRef={handleRef} resource={resource} index={index}
+    isActive={index === currentSlideIndex} isDragging={isDragging} isDropTarget={isDropTarget}
+    disabled={disabled} getAssetUrl={getAssetUrl} onClick={onSlideClick} />;
+}
 
-  const ref_list: [(element: Element | null) => void] = [ref]
-  for (let i = 0; i < resources.length - 1; i++){
-     const {ref} = useDraggable({
-            id: i,
-      });
-    ref_list.push(ref)
-  }
-  
+export default function SlideOrganizer({ resources, currentSlideIndex, onSlideClick, onReorder, getAssetUrl, disabled = false }: SlideOrganizerProps) {
   return (
-    <DragDropProvider>
+    <DragDropProvider onDragEnd={(event) => {
+      if (event.canceled || disabled) return;
+      const ordered = move(resources, event);
+      if (ordered.some((slide, index) => slide.id !== resources[index]?.id)) onReorder(ordered);
+    }}>
       <Card className="h-full w-full overflow-y-auto p-4">
         <CardTitle>Slides</CardTitle>
-
-        <div className="flex w-full gap-3 max-h-[750px] overflow-scroll p-2">
-          {resources.map((resource, index) => (
-            <SlideThumbnail
-              ref={ref_list[index]}
-              key={resource.id}
-              resource={resource}
-              index={index}
-              isActive={index === currentSlideIndex}
-              getAssetUrl={getAssetUrl}
-              onClick={onSlideClick}
-            />
-          ))}
+        <p className="mt-1 text-sm text-muted-foreground">Drag the handles to reorder slides.</p>
+        <div className="flex w-full flex-col gap-3 max-h-[750px] overflow-auto p-2">
+          {resources.map((resource, index) => <SortableSlide key={resource.id} index={index} resource={resource}
+            currentSlideIndex={currentSlideIndex} getAssetUrl={getAssetUrl} onSlideClick={onSlideClick} disabled={disabled} />)}
+          {!resources.length && <p className="text-sm text-muted-foreground">No slides available.</p>}
         </div>
+        {disabled && <p role="status" className="text-sm text-muted-foreground">Saving slide order…</p>}
       </Card>
     </DragDropProvider>
   );
-};
-
-export default memo(SlideOrganizer);
+}
