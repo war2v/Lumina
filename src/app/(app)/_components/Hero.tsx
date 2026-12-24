@@ -25,7 +25,7 @@ const Hero = async () => {
           </p>
           <div className="flex justify-center items-center gap-x-4 m-4">
             <Button asChild variant="default" size="lg">
-              <Link href={"/waitlist"}>Join Waitlist</Link>
+              <Link href="/sign-up">Get started</Link>
             </Button>
             <Button asChild size="lg">
               <Link href="/sign-in">Sign In</Link>

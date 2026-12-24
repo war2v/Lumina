@@ -7,7 +7,7 @@ const Problem = () => {
         <div className="py-12 px-4 md:px-12 ">
           <div className="max-w-4xl mx-auto text-center mb-10">
             <Badge variant="secondary" className="mb-3">
-              Why Flare Notes?
+              Why Lumina?
             </Badge>
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
               The Problem & Our Solution
@@ -41,7 +41,7 @@ const Problem = () => {
                   </h3>
                 </div>
                 <p className="text-sm text-gray-700 dark:text-gray-300">
-                  Flare Notes allows presenters to share slides, links, and key materials before or during their talk, so the audience can stay present and fully engaged. Meanwhile, each audience member can take private, personalized notes within the app — no distractions, no missed moments.
+                  Lumina allows presenters to share slides, links, and key materials before or during their talk, so the audience can stay present and fully engaged. Meanwhile, each audience member can take private, personalized notes within the app — no distractions, no missed moments.
                 </p>
               </CardContent>
             </Card>

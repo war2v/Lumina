@@ -32,7 +32,7 @@ const features = [
 
 const Features = () => {
     return ( 
-        <div className="px-4 py-10 mx-auto max-w-[100rem] sm:px-6 lg:px-8">
+        <div id="features" className="px-4 py-10 mx-auto max-w-[100rem] sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center mb-10">
 
             <Badge variant="secondary" className="mb-3">
@@ -40,7 +40,7 @@ const Features = () => {
             </Badge>
 
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              What Makes Flare Notes Different
+              What Makes Lumina Different
             </h2>
 
             <p className="mt-2 ">
