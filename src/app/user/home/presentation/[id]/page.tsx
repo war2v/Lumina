@@ -7,9 +7,6 @@ import NoteEditor from "@/components/custom/general/NoteEditor";
 import { getResourcesById } from "@/lib/queries/server/getResources";
 import { Container } from "@/components/custom/general/Contatiner";
 import { AttendeeSwitcher } from "@/components/custom/general/AttendeeSwitcher";
-import { joinPresentationAnon } from "@/lib/queries/server/joinPresentation";
-import { getAccount } from "@/lib/queries/server/getAccount";
-import { Account } from "@/app/types";
 import UnifiedAnalyticsTracker from "@/components/custom/Analytics/AnalyticsTracker";
 
 const ViewerPresentationPage = async ({
@@ -26,7 +23,6 @@ const ViewerPresentationPage = async ({
   const resources = await getResourcesById(id.toString());
   const current_resource_id = await getCurrentResourceId(id);
   const userNote = await ensureUserNote(id);
-  const user: Account | null= await getAccount()
   //console.log();
 
   if (
@@ -37,9 +33,6 @@ const ViewerPresentationPage = async ({
     redirect("/");
   }
 
-  if(user){
-    await joinPresentationAnon(presentation.id, true, user)
-  } 
   
 
 

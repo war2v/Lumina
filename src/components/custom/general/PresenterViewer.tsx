@@ -120,9 +120,9 @@ export default function PresenterViewer({
           joinCode={presentation.invite_code}
           resources={slides}
           projectId={id}
-          className="w-full h-fill"
+          className="order-1 lg:order-2 w-full lg:w-1/3 h-fill"
         />
-        <div className="h-fill w-full flex justify-center items-center ">
+        <div className="order-2 lg:order-1 w-full lg:w-1/3 flex justify-center items-center">
           <SlideOrganizer
             resources={slides}
             currentSlideIndex={state.currentSlideIndex}
@@ -131,11 +131,8 @@ export default function PresenterViewer({
             disabled={isSavingOrder}
             getAssetUrl={getAssetUrl}
           />
-
-          
-          
         </div>
-        <div className="h-fill flex gap-4 flex-col  justify-center">
+        <div className="order-3 h-fill w-full lg:w-1/3 flex gap-4 flex-col justify-center">
           <Header
             presentation={presentation}
             cur_resources={resources ? resources : []}
@@ -148,7 +145,7 @@ export default function PresenterViewer({
             id={presentation.id}
             shareLink={presentation.invite_code}
           />
-          <AnalyticsCard presentation_id={id} />
+          <AnalyticsCard key={id} presentation_id={id} />
         </div>
       </div>
     </Container>

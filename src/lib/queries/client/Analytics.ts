@@ -1,42 +1,23 @@
-import { Analytics } from "@/hooks/useAnalytics"
-import { supabase } from "@/lib/supabase/supabase-client"
-import { Dispatch, SetStateAction } from "react"
+import { createClient } from "@/lib/supabase/browserClient";
 
-interface getAnalyticsProps {
-    presentation_id: string
-}
+export type Analytics = {
+  viewerId: string;
+  username: string | null;
+  viewedAt: string | null;
+};
 
-export const getAnalytics = async ({presentation_id}:getAnalyticsProps) => {
-
-    const { data, error } = await supabase
-    .from('analytics')
-    .select(`
-        *
-    `)
-
-    const analytics: Analytics[] = []
-    data?.map((item) => {
-        analytics.push({
-            audience_member_id: item.audience_member_id,
-            browser: item.browser,
-            city: item.city,
-            country: item.country,
-            created_at: item.created_at,
-            device: item.device,
-            id: item.id,
-            is_active: item.is_active,
-            joined_at: item.joined_at,
-            notes_taken: item.notes_taken,
-            page_views: item.page_views,
-            poll_responses: item.poll_responses,
-            presentation_id: item.presentation_id,
-            resources_viewed: item.resources_viewed,
-            updated_at: item.updated_at,
-            username: item.username,
-        })
-    })
-  
-
-    return analytics;
-          
+export async function getAnalytics({ presentation_id }: { presentation_id: string }): Promise<Analytics[]> {
+  const { data, error } = await createClient().from("analytics")
+    .select("*").eq("presentation_id", presentation_id);
+  if (error) throw new Error(error.message);
+  const viewers = new Map<string, Analytics>();
+  for (const row of data ?? []) {
+    const viewerId = String(row.user_id ?? row.audience_member_id ?? row.id);
+    const viewedAt = typeof row.viewed_at === "string" ? row.viewed_at : null;
+    const previous = viewers.get(viewerId);
+    if (!previous || (viewedAt && (!previous.viewedAt || viewedAt > previous.viewedAt))) {
+      viewers.set(viewerId, { viewerId, username: row.username ?? null, viewedAt });
+    }
+  }
+  return [...viewers.values()];
 }

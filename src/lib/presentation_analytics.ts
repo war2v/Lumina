@@ -1,30 +1,21 @@
-import { getAccount } from "./queries/client/getAccount";
-import { v4 as uuidv4 } from 'uuid';
+"use client";
 
-export const getUnifiedIdentity = async () => {
-    if (typeof window === 'undefined') return null;
+import { createClient } from "@/lib/supabase/browserClient";
+import { v4 as uuidv4 } from "uuid";
 
-    const user = await getAccount()
+export async function getUnifiedIdentity() {
+  if (typeof window === "undefined") return null;
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) {
+    const { data: account } = await supabase.from("accounts").select("username").eq("id", user.id).maybeSingle();
+    return { id: user.id, username: account?.username || user.user_metadata?.username || "Viewer", isAnon: false };
+  }
 
-    if (user) {
-        return {
-            id: user.id,
-            username: user.username,
-            isAnon: false,
-        }
-    }
-    
-
-    let anonId = localStorage.getItem('anon_presentation_id');
-
-    if (!anonId) {
-        anonId = uuidv4();
-        localStorage.setItem('anon_presentation_id', anonId);
-    }
-
-    return {
-        id: anonId,
-        username: `Guest-${anonId.slice(0, 4)}`,
-        isAnon: true,
-    }
+  let id = localStorage.getItem("anon_presentation_id");
+  if (!id) {
+    id = uuidv4();
+    localStorage.setItem("anon_presentation_id", id);
+  }
+  return { id, username: "Guest-" + id.slice(0, 4), isAnon: true };
 }

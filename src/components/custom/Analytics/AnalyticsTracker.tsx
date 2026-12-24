@@ -1,47 +1,52 @@
-// components/custom/general/UnifiedAnalyticsTracker.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { getUnifiedIdentity } from "@/lib/presentation_analytics";
-import { supabase } from "@/lib/supabase/supabase-client";
+import { createClient } from "@/lib/supabase/browserClient";
 
 export default function UnifiedAnalyticsTracker({ presentationId }: { presentationId: string }) {
-    console.log(presentationId)
   useEffect(() => {
-    const trackPresence = async (active: boolean) => {
-      const identity = await getUnifiedIdentity();
-      if (!identity) return;
+    const supabase = createClient();
+    const channel = supabase.channel("presentation-presence:" + presentationId);
+    let canceled = false;
+    let subscribed = false;
+    let revision = 0;
 
-      // Upsert: Create if doesn't exist, update if it does
-      const {data, error} = await supabase
-        .from('analytics')
-        .upsert({
-          presentation_id: presentationId,
-          user_id: identity.id, // Auth UUID or LocalStorage UUID
-          username: identity.username,
-          is_active: active,
-          viewed_at: new Date().toISOString(),
-        }, {
-          onConflict: 'user_id, presentation_id'
-        });
-        
-    };
+    async function updatePresence() {
+      const current = ++revision;
+      try {
+        const identity = await getUnifiedIdentity();
+        if (!identity || canceled || current !== revision) return;
+        const active = document.visibilityState === "visible";
+        if (subscribed) {
+          if (active) {
+            await channel.track({ viewerId: identity.id, username: identity.username });
+          } else {
+            await channel.untrack();
+          }
+        }
+        if (canceled || current !== revision) return;
+        const { error } = await supabase.from("analytics").upsert({
+          presentation_id: presentationId, user_id: identity.id, username: identity.username,
+          is_active: active, viewed_at: new Date().toISOString(),
+        }, { onConflict: "user_id, presentation_id" });
+        if (error) console.error("Could not record presentation analytics:", error.message);
+      } catch (error) {
+        console.error("Could not update viewer presence:", error);
+      }
+    }
 
-    
-
-    trackPresence(true);
-
-    // Visibility Change: Handles users switching tabs or minimizing
-    const handleVisibilityChange = () => {
-      trackPresence(document.visibilityState === 'visible');
-    };
-
-    window.addEventListener("visibilitychange", handleVisibilityChange);
-    
-    // Cleanup: Mark inactive on unmount
+    channel.subscribe((status) => {
+      subscribed = status === "SUBSCRIBED";
+      if (subscribed && !canceled) void updatePresence();
+    });
+    const onVisibilityChange = () => { void updatePresence(); };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    void updatePresence();
     return () => {
-      trackPresence(false);
-      window.removeEventListener("visibilitychange", handleVisibilityChange);
+      canceled = true;
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      void supabase.removeChannel(channel);
     };
   }, [presentationId]);
 
